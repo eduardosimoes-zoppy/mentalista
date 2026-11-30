@@ -1,0 +1,10 @@
+{
+  "_leia_me": "Onde esta a previsao do mes. Se a planilha, a aba ou o formato mudarem, troque so aqui. {mes} = nome do mes (Novembro), {MES} = em maiusculas, {bloco} = OQT ou OT.",
+  "planilha_nome": "Análise TP Junho",
+  "planilha_key": "",
+  "aba": "Previsão {mes}",
+  "bloco": "OQT",
+  "titulo_bloco": "{MES} - {bloco}",
+  "prefixo_funil": "{bloco} - ",
+  "conta_servico": ""
+}

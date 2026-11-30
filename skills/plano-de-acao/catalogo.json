@@ -1,0 +1,246 @@
+{
+  "_leia_me": "Catalogo de acoes por ponta do funil. tipo = Impacto | Analise | Enabler | Padronizacao. fazer_dias = tempo para executar; verificar_dias = dias depois de executar para medir. Os tempos sao PROVISORIOS: ajustar conforme a operacao. Em 'Criativo', 'quando' diz em que situacao a acao aparece (parou | sem_mql | centralizada).",
+  "Rastreio": [
+    {
+      "acao": "Testar o caminho do lead de ponta a ponta: clicar no anúncio, preencher o formulário/Typebot e conferir se o contato chega no HubSpot com as UTMs",
+      "tipo": "Análise",
+      "executa": "você",
+      "fazer_dias": 0,
+      "verificar_dias": 1,
+      "metrica": "Lead/clique"
+    },
+    {
+      "acao": "Conferir o link e os parâmetros de URL do anúncio que leva a verba",
+      "tipo": "Análise",
+      "executa": "gestor-trafego (leitura)",
+      "fazer_dias": 0,
+      "verificar_dias": 1,
+      "metrica": "Lead/clique"
+    }
+  ],
+  "Criativo": [
+    {
+      "acao": "Conferir no histórico de atividades da conta por que o criativo que trazia os leads parou (pausa manual, reprovação ou a CBO tirou a verba). Se foi pausa por resultado, comparar com o resto do funil, não só com o plano: se ele ainda era o melhor do funil, reativar ou subir a versão .2",
+      "tipo": "Impacto",
+      "executa": "gestor-trafego",
+      "fazer_dias": 0,
+      "verificar_dias": 3,
+      "metrica": "Leads/dia",
+      "quando": "parou"
+    },
+    {
+      "acao": "Pausar criativos com 10% ou mais da verba e nenhum MQL",
+      "tipo": "Impacto",
+      "executa": "gestor-trafego (meta-ads-editar)",
+      "fazer_dias": 0,
+      "verificar_dias": 5,
+      "metrica": "CPMQL",
+      "quando": "sem_mql"
+    },
+    {
+      "acao": "Campanha centralizada num anúncio: subir 2 anúncios novos para dividir a verba (regra: 2 a cada 5 dias)",
+      "tipo": "Impacto",
+      "executa": "gestor-trafego (meta-ads-adicionar)",
+      "fazer_dias": 1,
+      "verificar_dias": 5,
+      "metrica": "CPMQL",
+      "quando": "centralizada"
+    }
+  ],
+  "CPM": [
+    {
+      "acao": "Subir 2 anúncios novos no funil (campanha não pode ficar mais de 7 dias sem anúncio novo)",
+      "tipo": "Impacto",
+      "executa": "gestor-trafego (meta-ads-adicionar)",
+      "fazer_dias": 1,
+      "verificar_dias": 5,
+      "metrica": "CPM"
+    },
+    {
+      "acao": "Comparar o CPM por anúncio para ver se um anúncio caro está puxando a média",
+      "tipo": "Análise",
+      "executa": "banco-zoppy",
+      "fazer_dias": 0,
+      "verificar_dias": 0,
+      "metrica": "CPM"
+    },
+    {
+      "acao": "Pausar anúncio com frequência alta e CTR em queda (fadiga)",
+      "tipo": "Impacto",
+      "executa": "gestor-trafego (meta-ads-editar)",
+      "fazer_dias": 0,
+      "verificar_dias": 3,
+      "metrica": "CPM"
+    },
+    {
+      "acao": "Se o CPM subiu junto com aumento de verba, voltar o orçamento ao nível anterior",
+      "tipo": "Impacto",
+      "executa": "gestor-trafego (meta-ads-editar)",
+      "fazer_dias": 0,
+      "verificar_dias": 5,
+      "metrica": "CPM"
+    }
+  ],
+  "CTR": [
+    {
+      "acao": "Nova versão do criativo que leva a verba trocando só o gancho (3 primeiros segundos do vídeo ou título do estático)",
+      "tipo": "Impacto",
+      "executa": "criação + gestor-trafego",
+      "fazer_dias": 3,
+      "verificar_dias": 7,
+      "metrica": "CTR"
+    },
+    {
+      "acao": "Subir criativos de um ângulo diferente do que está rodando",
+      "tipo": "Impacto",
+      "executa": "criação + gestor-trafego",
+      "fazer_dias": 3,
+      "verificar_dias": 7,
+      "metrica": "CTR"
+    },
+    {
+      "acao": "Puxar hook e hold por anúncio pela API do Meta para achar qual vídeo perde a atenção",
+      "tipo": "Análise",
+      "executa": "gestor-trafego (API, precisa do token)",
+      "fazer_dias": 0,
+      "verificar_dias": 0,
+      "metrica": "Hook"
+    }
+  ],
+  "Lead/clique": [
+    {
+      "acao": "Testar a página no celular: tempo de carregamento, primeira dobra, formulário e botão",
+      "tipo": "Análise",
+      "executa": "você",
+      "fazer_dias": 0,
+      "verificar_dias": 1,
+      "metrica": "Lead/clique"
+    },
+    {
+      "acao": "Conferir o match anúncio × página: a promessa do anúncio que leva a verba aparece na primeira dobra?",
+      "tipo": "Análise",
+      "executa": "você",
+      "fazer_dias": 0,
+      "verificar_dias": 0,
+      "metrica": "Lead/clique"
+    },
+    {
+      "acao": "Puxar page views pela API para separar %LP (clique que chega) de Lead/LP (página que converte)",
+      "tipo": "Análise",
+      "executa": "gestor-trafego (API, precisa do token)",
+      "fazer_dias": 0,
+      "verificar_dias": 0,
+      "metrica": "Lead/clique"
+    },
+    {
+      "acao": "Ajustar a página: título e primeira dobra alinhados ao anúncio, formulário mais curto",
+      "tipo": "Impacto",
+      "executa": "página (Framer/Typebot)",
+      "fazer_dias": 3,
+      "verificar_dias": 7,
+      "metrica": "Lead/clique"
+    }
+  ],
+  "MQL/Lead": [
+    {
+      "acao": "Analisar faturamento e segmento dos leads que não qualificaram no mês",
+      "tipo": "Análise",
+      "executa": "hubspot-deals",
+      "fazer_dias": 0,
+      "verificar_dias": 0,
+      "metrica": "MQL/Lead"
+    },
+    {
+      "acao": "Conferir se o formulário ou o Typebot mudou (pergunta de faturamento e segmento)",
+      "tipo": "Análise",
+      "executa": "você",
+      "fazer_dias": 0,
+      "verificar_dias": 0,
+      "metrica": "MQL/Lead"
+    },
+    {
+      "acao": "Pausar o criativo que traz lead barato e desqualificado, só se outro anúncio do funil já trouxer MQL; se ele for o único com MQL, subir antes a versão .2 com copy de qualificação e pausar quando ela tiver MQL",
+      "tipo": "Impacto",
+      "executa": "gestor-trafego (meta-ads-editar)",
+      "fazer_dias": 0,
+      "verificar_dias": 5,
+      "metrica": "MQL/Lead"
+    },
+    {
+      "acao": "Ajustar a mensagem do criativo para falar com quem já fatura (citar faixa de faturamento, plataforma ou tamanho da operação)",
+      "tipo": "Impacto",
+      "executa": "criação + gestor-trafego",
+      "fazer_dias": 3,
+      "verificar_dias": 7,
+      "metrica": "MQL/Lead"
+    }
+  ],
+  "RA/MQL": [
+    {
+      "acao": "Levantar os MQL sem reunião: tempo até o primeiro contato e motivo de perda (closed_lost_reason)",
+      "tipo": "Análise",
+      "executa": "hubspot-deals",
+      "fazer_dias": 0,
+      "verificar_dias": 0,
+      "metrica": "RA/MQL"
+    },
+    {
+      "acao": "Alinhar com o SDR o SLA de primeiro contato dos leads do funil",
+      "tipo": "Enabler",
+      "executa": "você + SDR",
+      "fazer_dias": 2,
+      "verificar_dias": 14,
+      "metrica": "RA/MQL"
+    }
+  ],
+  "Replicação": [
+    {
+      "acao": "Nova versão (.2) do criativo vencedor mudando UMA coisa só (gancho, CTA ou formato)",
+      "tipo": "Impacto",
+      "executa": "criação + gestor-trafego",
+      "fazer_dias": 3,
+      "verificar_dias": 7,
+      "metrica": "CPMQL"
+    },
+    {
+      "acao": "Levar o ângulo/mensagem do vencedor para outro tipo de peça (estático ↔ vídeo)",
+      "tipo": "Impacto",
+      "executa": "criação + gestor-trafego",
+      "fazer_dias": 3,
+      "verificar_dias": 7,
+      "metrica": "CPMQL"
+    },
+    {
+      "acao": "Adaptar o criativo vencedor para outro funil de público parecido",
+      "tipo": "Impacto",
+      "executa": "criação + gestor-trafego",
+      "fazer_dias": 3,
+      "verificar_dias": 7,
+      "metrica": "CPMQL"
+    },
+    {
+      "acao": "Dar verba ao criativo promissor (1 MQL barato): pausar os concorrentes sem MQL para a CBO redistribuir",
+      "tipo": "Impacto",
+      "executa": "gestor-trafego (meta-ads-editar)",
+      "fazer_dias": 0,
+      "verificar_dias": 5,
+      "metrica": "CPMQL"
+    },
+    {
+      "acao": "Escalar o orçamento do funil em +20% se o farol está verde no mês e nos últimos 7 dias",
+      "tipo": "Impacto",
+      "executa": "gestor-trafego (meta-ads-editar)",
+      "fazer_dias": 0,
+      "verificar_dias": 5,
+      "metrica": "CPRA"
+    },
+    {
+      "acao": "Registrar o que funcionou como padrão (formato, ângulo, mensagem) para as próximas levas de criativo",
+      "tipo": "Padronização",
+      "executa": "você",
+      "fazer_dias": 1,
+      "verificar_dias": 0,
+      "metrica": "CPMQL"
+    }
+  ]
+}

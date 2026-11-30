@@ -1,0 +1,237 @@
+{
+  "_leia_me": "Checklist v1 (PROVISÓRIO: o usuário corrige depois de cada uso). Nota de cada item: ✅ atende · ⚠️ em parte · ❌ não atende · — não se aplica. 'ponta' = qual métrica da cascata o item costuma mexer, para ligar com o diagnóstico. Lentes: copy (legenda, todas as versões de texto), roteiro (fala escrita, roteiro.py), video (quadros do video.py: gancho 0–3 s, cenas a cada 6 s, final; fala real pela skill transcribe), arte (estático e cada card de carrossel, imagens do meta_criativo.py), lp, casamento (peça × LP e peça × legenda).",
+  "notas": [
+    "✅",
+    "⚠️",
+    "❌",
+    "—"
+  ],
+  "copy": [
+    {
+      "id": "C1",
+      "item": "Primeira linha prende",
+      "pergunta": "Os primeiros ~125 caracteres (o que aparece antes do 'ver mais') trazem dor, número ou promessa concreta? Ou começam genéricos?",
+      "ponta": "CTR"
+    },
+    {
+      "id": "C2",
+      "item": "Fala com quem já fatura",
+      "pergunta": "Tem algum filtro de público: faturamento, tamanho da operação, plataforma, 'lojista que já vende'? Sem filtro, atrai quem está começando.",
+      "ponta": "MQL/Lead"
+    },
+    {
+      "id": "C3",
+      "item": "Promessa concreta",
+      "pergunta": "A promessa é mensurável (número, prazo, resultado) ou abstrata ('crie sua comunidade', 'transforme seu negócio')?",
+      "ponta": "CTR"
+    },
+    {
+      "id": "C4",
+      "item": "Prova",
+      "pergunta": "Tem prova: número de lojas, case, marca conhecida, resultado de cliente?",
+      "ponta": "Lead/clique"
+    },
+    {
+      "id": "C5",
+      "item": "CTA claro",
+      "pergunta": "Diz um próximo passo só e coerente com o que a LP pede (ex.: reservar horário com especialista)?",
+      "ponta": "Lead/clique"
+    },
+    {
+      "id": "C6",
+      "item": "Título reforça a promessa",
+      "pergunta": "O título (headline) repete ou reforça a promessa? Ou é genérico (ex.: 'Comunidade com a Zoppy')?",
+      "ponta": "CTR"
+    },
+    {
+      "id": "C7",
+      "item": "Coerente com ângulo e mensagem",
+      "pergunta": "O texto entrega o ÂNGULO e a MENSAGEM que a nomenclatura e a planilha de anúncios dizem?",
+      "ponta": "—"
+    }
+  ],
+  "lp": [
+    {
+      "id": "L1",
+      "item": "Primeira dobra no celular",
+      "pergunta": "No celular (375×812), sem rolar: aparece a promessa E um botão de ação?",
+      "ponta": "Lead/clique"
+    },
+    {
+      "id": "L2",
+      "item": "Diz para quem é",
+      "pergunta": "A página diz para quem é (faturamento, tamanho, plataforma)? Ajuda o lead a se autoqualificar?",
+      "ponta": "MQL/Lead"
+    },
+    {
+      "id": "L3",
+      "item": "Prova perto do topo",
+      "pergunta": "Tem prova (lojas atendidas, cases, logos, números) na primeira ou segunda dobra?",
+      "ponta": "Lead/clique"
+    },
+    {
+      "id": "L4",
+      "item": "Um objetivo só",
+      "pergunta": "Todos os botões levam ao mesmo próximo passo? Sem menu, links de saída ou ofertas concorrentes?",
+      "ponta": "Lead/clique"
+    },
+    {
+      "id": "L5",
+      "item": "Formulário",
+      "pergunta": "Quantos campos? Pergunta faturamento ou segmento (qualificação)? Funciona no celular?",
+      "ponta": "Lead/clique · MQL/Lead"
+    },
+    {
+      "id": "L6",
+      "item": "Velocidade no celular",
+      "pergunta": "Maior elemento visível (LCP) carrega em até 2,5 s no celular? Até 4 s = ⚠️; acima = ❌.",
+      "ponta": "Lead/clique"
+    },
+    {
+      "id": "L7",
+      "item": "Próximo passo claro",
+      "pergunta": "Fica claro o que acontece depois do formulário (ex.: reunião de 45 min com especialista)?",
+      "ponta": "RA/MQL"
+    }
+  ],
+  "casamento": [
+    {
+      "id": "M1",
+      "item": "Promessa do anúncio na primeira dobra",
+      "pergunta": "A promessa principal do anúncio aparece no título ou na primeira dobra da LP, com as mesmas palavras ou a mesma ideia?",
+      "ponta": "Lead/clique"
+    },
+    {
+      "id": "M2",
+      "item": "Mesmo público",
+      "pergunta": "Anúncio e LP falam com o mesmo nível de loja (ex.: os dois para quem já fatura)?",
+      "ponta": "MQL/Lead"
+    },
+    {
+      "id": "M3",
+      "item": "Mesmo próximo passo",
+      "pergunta": "O CTA do anúncio prepara para o que a LP pede (ex.: 'Saiba mais' × 'Reserve um horário')?",
+      "ponta": "Lead/clique"
+    },
+    {
+      "id": "M4",
+      "item": "Peça × legenda",
+      "pergunta": "O vídeo (roteiro) ou a arte contam a mesma história da legenda? Peça e legenda com promessas diferentes confundem quem clica.",
+      "ponta": "CTR · Lead/clique"
+    }
+  ],
+  "arte": [
+    {
+      "id": "A1",
+      "item": "Uma mensagem só",
+      "pergunta": "Dá para entender a ideia principal em 2 segundos, sem ler tudo?",
+      "ponta": "CTR"
+    },
+    {
+      "id": "A2",
+      "item": "Gancho no topo",
+      "pergunta": "A primeira frase/elemento visual do topo prende (dor, número, contraste)?",
+      "ponta": "CTR"
+    },
+    {
+      "id": "A3",
+      "item": "Leitura no celular",
+      "pergunta": "Texto grande e com contraste suficiente para ler no feed do celular? Pouco texto?",
+      "ponta": "CTR"
+    },
+    {
+      "id": "A4",
+      "item": "Filtro de público na peça",
+      "pergunta": "A arte fala com quem já fatura/investe (ex.: cita tráfego pago, CAC, faturamento)?",
+      "ponta": "MQL/Lead"
+    },
+    {
+      "id": "A5",
+      "item": "Próximo passo",
+      "pergunta": "A arte diz o que vai acontecer ao clicar e isso bate com a LP?",
+      "ponta": "Lead/clique"
+    },
+    {
+      "id": "A6",
+      "item": "Risco de política do Meta",
+      "pergunta": "Usa imagem/nome de pessoa real ou famosa, promessa exagerada ou formato que imita outra rede? Risco de reprovação ou restrição.",
+      "ponta": "entrega"
+    }
+  ],
+  "roteiro": [
+    {
+      "id": "R1",
+      "item": "Gancho na primeira frase",
+      "pergunta": "A primeira frase (os ~3 primeiros segundos) chama o lojista, traz dor, número ou curiosidade forte?",
+      "ponta": "CTR · hook"
+    },
+    {
+      "id": "R2",
+      "item": "Promessa concreta",
+      "pergunta": "O vídeo promete um resultado mensurável (ex.: +20% de faturamento, 10x menos que tráfego)?",
+      "ponta": "CTR"
+    },
+    {
+      "id": "R3",
+      "item": "Filtro de público",
+      "pergunta": "O roteiro fala com quem já vende/fatura, ou diz que 'qualquer loja' pode? Sem filtro puxa quem está começando.",
+      "ponta": "MQL/Lead"
+    },
+    {
+      "id": "R4",
+      "item": "Prova",
+      "pergunta": "Tem prova falada ou mostrada (case, número de lojistas, marca, depoimento)?",
+      "ponta": "Lead/clique"
+    },
+    {
+      "id": "R5",
+      "item": "CTA = o que a LP pede",
+      "pergunta": "O fim do vídeo pede o mesmo próximo passo da LP (reunião / horário com especialista)?",
+      "ponta": "Lead/clique"
+    },
+    {
+      "id": "R6",
+      "item": "Bate com formato e ângulo",
+      "pergunta": "O roteiro entrega o FORMATO e o ÂNGULO da planilha de anúncios (ex.: TALKING HEAD + DOR/PROBLEMA)?",
+      "ponta": "—"
+    }
+  ],
+  "video": [
+    {
+      "id": "V1",
+      "item": "Gancho visual em 3 s",
+      "pergunta": "Nos quadros de 0 a 3 s tem algo que para o dedo: rosto olhando para a câmera, movimento, objeto inesperado, contraste?",
+      "ponta": "CTR · hook"
+    },
+    {
+      "id": "V2",
+      "item": "Texto na tela no gancho",
+      "pergunta": "Nos 3 primeiros segundos há texto na tela reforçando a promessa ou chamando o lojista (para quem vê sem som)?",
+      "ponta": "CTR · hook"
+    },
+    {
+      "id": "V3",
+      "item": "Entende sem som",
+      "pergunta": "Os quadros ao longo do vídeo têm legenda/texto suficiente para entender a mensagem sem áudio?",
+      "ponta": "hold"
+    },
+    {
+      "id": "V4",
+      "item": "Ritmo",
+      "pergunta": "Os quadros a cada 6 s mostram troca de cena/corte, ou é a mesma imagem parada por muito tempo? Duração adequada (até ~60 s)?",
+      "ponta": "hold"
+    },
+    {
+      "id": "V5",
+      "item": "CTA no fim",
+      "pergunta": "O quadro final mostra o próximo passo (texto 'agende sua reunião', seta, botão) igual ao da LP?",
+      "ponta": "Lead/clique"
+    },
+    {
+      "id": "V6",
+      "item": "Formato e qualidade",
+      "pergunta": "9:16 (ou 4:5), imagem nítida, rosto/produto bem enquadrado, sem bordas pretas ou texto cortado pela interface do Reels?",
+      "ponta": "CTR"
+    }
+  ]
+}

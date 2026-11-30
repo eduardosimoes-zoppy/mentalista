@@ -1,0 +1,74 @@
+{
+  "_leia_me": "Onde está cada coisa (fonte: Notion 'ONDE ESTÁ CADA COISA'). lp_por_funil: qual LP cada funil usa — confirmar com o usuário os marcados 'a confirmar'. O link real do anúncio manda: se o criativo trouxer link_url, usar ele. Roteiros: pasta 'COPYS DOS ADS' liberada por link (lida sem API pelo roteiro.py); pastas_roteiro_alias liga o nome do funil na nomenclatura ao nome da pasta. funis_ignorados: funis que o usuário pediu para não considerar por enquanto (ChatAI, 12/11).",
+  "painel_anuncios_key": "",
+  "painel_abas": [
+    "VÍDEOS ZLAB",
+    "ESTÁTICOS ZLAB",
+    "DESATIVADO V2"
+  ],
+  "pasta_copy_drive": "",
+  "conta_servico": "",
+  "biblioteca_dir": "",
+  "conta_meta": "",
+  "lps": [
+    "https://www.zoppy.com.br/cashback",
+    "https://www.zoppy.com.br/fidelidade",
+    "https://www.zoppy.com.br/comunidade",
+    "https://www.zoppy.com.br/fidelizacao",
+    "https://www.zoppy.com.br/nuvemshop",
+    "https://www.zoppy.com.br/shopify",
+    "https://www.zoppy.com.br/zoppy-consultoria",
+    "https://www.zoppy.com.br/plano2026",
+    "https://www.zoppy.com.br/demo-zoppy-gd"
+  ],
+  "lp_por_funil": {
+    "COMUNIDADE": "https://www.zoppy.com.br/comunidade",
+    "CONSULTORIA": "https://www.zoppy.com.br/zoppy-consultoria",
+    "PLANO26": "https://www.zoppy.com.br/plano2026",
+    "SHOPIFY": "https://www.zoppy.com.br/shopify",
+    "NUVEMSHOP": "https://www.zoppy.com.br/nuvemshop",
+    "DEMO": "https://www.zoppy.com.br/demo-zoppy-gd (a confirmar)",
+    "TRAY": "a confirmar",
+    "CHATAI": "a confirmar",
+    "BLING": "a confirmar",
+    "VAREJO": "a confirmar"
+  },
+  "termos_qualificacao": [
+    "faturamento",
+    "fatura",
+    "faturar",
+    "R$",
+    " mil",
+    "milhão",
+    "milhões",
+    "pedidos",
+    "já vende",
+    "e-commerce que",
+    "operação",
+    "Nuvemshop",
+    "Shopify",
+    "Tray",
+    "Bling",
+    "VTEX",
+    "base de clientes"
+  ],
+  "termos_prova": [
+    "lojas",
+    "lojistas",
+    "clientes",
+    "case",
+    "+",
+    "%",
+    "mil",
+    "aprovado",
+    "resultado",
+    "marcas"
+  ],
+  "pastas_roteiro_alias": {
+    "PLANO26": "Plano 2026",
+    "CHATAI": "IA FUNNEL (a confirmar)"
+  },
+  "funis_ignorados": [
+    "ChatAI"
+  ]
+}
