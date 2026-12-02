@@ -78,13 +78,13 @@ CPRA = CPM ÷ 1000 ÷ ( CTR link × %LP × Lead/LP × MQL/Lead × RA/MQL )
 | MQL, SQL | **Twenty:** datas de entrada em Medium Touch |
 | RA, RR, venda e receita | **Twenty:** Negócios do pipeline Sales e datas das etapas |
 
-- **CRM atual: Twenty.** Para o histórico, identifique a fonte publicada e a cobertura. Para envios de formulário, informe a fonte de eventos quando homologada.
+- **CRM atual: Twenty.** Para o histórico, identifique a fonte publicada e a cobertura. A captação dos formulários é medida pelos leads registrados no Twenty.
 - **CTR e CPC são sempre de clique no link.**
 - **Sempre mostrar o ID** junto do nome. O ID liga mídia e CRM pelo campo `utmCampaign` do Twenty.
 - **Agrupar por ID de campanha**, não por `utmMedium` (o mesmo meio pode aparecer em campanhas diferentes).
 - **Criativo se mede pelo código** (`197.1`) no `utmTarget`, somando todos os IDs de anúncio dele.
 - **Coorte por `createdAt`** em cada objeto, origem `PAID_TRAFFIC` e datas de entrada verificadas.
-- **Lead do dia** é o registro criado no Twenty no fuso de Brasília. A data de envio requer fonte de formulário homologada.
+- **Lead do dia** é o registro criado no Twenty no fuso de Brasília. Use essa mesma data para a métrica de captação dos formulários.
 - **Fuso:** Brasília (início do dia = 03:00 UTC).
 - **Semana** = segunda a domingo. A semana corrente sai subestimada (lead de sexta só agenda na segunda).
 - Investigue `utmCampaign` quebrada, marcadores de teste, ChatIA e WPP. Reconcilie apenas atribuições verificáveis.

@@ -46,4 +46,4 @@ Para alimentar as skills do Mentalista, rode [`collect-funnel.ps1`](scripts/coll
 
 ## Envios de formulário
 
-O indicador atual é **leads registrados no Twenty**. O volume bruto, os reenvios e os horários de envio precisam de uma fonte de eventos homologada. Se a pergunta for sobre envios, procure a fonte de captação validada e explicite a cobertura. Consulte a [referência de formulários](references/formularios.md) para alinhar a próxima integração.
+A métrica de captação dos formulários e o CPL usam **leads registrados no Twenty** em Medium Touch e No Touch. Conte cada ID de lead uma vez, pela data de criação do registro em Brasília. Rotule o indicador como Leads do Twenty, com a unidade descrita na [referência de formulários](references/formularios.md).

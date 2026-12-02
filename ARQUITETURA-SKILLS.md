@@ -28,7 +28,7 @@ analise-diaria ──► diagnostico-funil ──► plano-de-acao ──► ges
 - **Registro das ações:** pasta `registro/` deste projeto (`acoes.csv` e `aprendizados.md`), configurável em `skills/plano-de-acao/config.local.json`. Ela é criada na primeira ação registrada.
 - **Catálogo de ações:** `plano-de-acao/catalogo.json`.
 
-O [coletor compartilhado do Twenty](skills/twenty-deals/SKILL.md) gera os TSVs para análise diária, diagnóstico, simulação e verificação. O manifesto de cobertura registra o período e a fonte da coleta para preservar comparações válidas.
+O [coletor compartilhado do Twenty](skills/twenty-deals/SKILL.md) gera os TSVs para análise diária, diagnóstico, simulação e verificação. O manifesto de cobertura registra o período e a fonte da coleta para preservar comparações válidas. A métrica de captação dos formulários usa os mesmos leads registrados no Twenty.
 
 ## O que ainda é provisório (esperando a sua régua)
 

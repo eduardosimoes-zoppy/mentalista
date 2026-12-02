@@ -33,6 +33,6 @@ O ciclo ainda está em teste e termina na avaliação do plano. Pedidos diretos 
 
 As variáveis de ambiente têm prioridade. Ao rodar do clone, `biblioteca/` e `registro/` são criadas na raiz quando usadas. Ao instalar as skills em outro diretório, configure caminhos absolutos locais para compartilhar o registro e a biblioteca entre sessões.
 
-Na cascata do Twenty, Leads soma Medium Touch e No Touch, MQL e SQL vêm de Medium Touch e reuniões e vendas vêm de Negócios · Sales. O indicador mede leads registrados. O volume de envios de formulário depende da homologação de uma fonte de eventos. [Regras da cascata](skills/twenty-deals/SKILL.md) · [Referência de formulários](skills/twenty-deals/references/formularios.md)
+Na cascata do Twenty, Leads soma Medium Touch e No Touch, MQL e SQL vêm de Medium Touch e reuniões e vendas vêm de Negócios · Sales. A captação dos formulários e o CPL usam esse mesmo total de leads registrados no Twenty. [Regras da cascata](skills/twenty-deals/SKILL.md) · [Referência de formulários](skills/twenty-deals/references/formularios.md)
 
 Para começar, peça “roda a análise diária dos funis” ou “mostra como está montado o anúncio [código]”. Consulte a [arquitetura](ARQUITETURA-SKILLS.md) para ver como as etapas se ligam.
