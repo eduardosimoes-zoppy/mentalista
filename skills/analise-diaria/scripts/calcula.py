@@ -2,9 +2,9 @@
 """calcula.py - as contas da analise diaria (skill analise-diaria).
 
 Dois comandos:
-  consultas --ate AAAA-MM-DD
-      Imprime as consultas, ja com as datas certas: META e ADS (banco mkt_metrics, MCP zoppy_postgres)
-      e as 7 do HubSpot (query_crm_data). Rodar cada uma e salvar o resultado na pasta de dados.
+  consultas --ate AAAA-MM-DD --crm twenty
+      Imprime META e ADS (MCP zoppy_postgres) e o comando de coleta do Twenty.
+      Para reproduzir a consulta histórica, use --crm hubspot.
   relatorio --ate AAAA-MM-DD --dados PASTA
       Le os resultados salvos e imprime o relatorio em markdown.
 
@@ -12,7 +12,7 @@ Arquivos na PASTA:
   meta.json   resultado da consulta META, salvo EXATAMENTE como o MCP devolveu (uma linha compactada)
   ads.json    resultado da consulta ADS, idem (opcional)
   leads.tsv mql.tsv sql.tsv ra.tsv rr.tsv venda.tsv receita.tsv
-              o bloco "Dataset TSV" de cada consulta do HubSpot, colado como veio (com o cabecalho)
+  crm-fonte.json   manifesto da coleta Twenty. Os dados legados do HubSpot não têm este arquivo.
 
 Janelas: mes (dia 1 ate --ate), cada semana de segunda a domingo dentro do mes, ultimos 7 e ultimos 3 dias.
 Funil: tag depois de CBO/ABO no nome da campanha. Entra na analise de aquisicao quem tem intencao ACQ.
@@ -21,7 +21,7 @@ import argparse, calendar, datetime as dt, json, os, re, sys, unicodedata
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, AQUI)
-from dados import le_banco, sql_compacto  # noqa: E402
+from dados import fonte_crm, instrucao_twenty, le_banco, sql_compacto  # noqa: E402
 
 ETAPAS_HS = ["leads", "mql", "sql", "ra", "rr", "venda", "receita"]
 STAGE = {"sql": "205124023", "ra": "135818547", "rr": "135818548", "venda": "135818551"}
@@ -117,7 +117,7 @@ group by 1, 2 having sum(c.spend) > 0 and (j.ordem = 0 or max(c.campaign_name) i
         ["campaign_id", "ultima_estreia", "novos_5d", "novos_7d", "nomes_7d"],
         f"""with estreia as (
   select campaign_id, ad_id, max(ad_name) ad_name, min(date) d
-  from v_ad_daily_facebook where spend > 0 and date >= '{ate - dt.timedelta(days=60)}' group by 1, 2)
+  from v_ad_daily_facebook where spend > 0 and date between '{ate - dt.timedelta(days=60)}' and '{ate}' group by 1, 2)
 select campaign_id, max(d)::text ultima_estreia,
   count(*) filter (where d >= date '{ate}' - 4) novos_5d,
   count(*) filter (where d >= date '{ate}' - 6) novos_7d,
@@ -127,6 +127,9 @@ where campaign_id in (select distinct campaign_id from v_campaign_daily_facebook
                       where date between '{ini}' and '{ate}' and spend > 0)
 group by 1"""))
     print()
+    if a.crm == "twenty":
+        instrucao_twenty(ini, ate)
+        return
     # O HubSpot filtra o dia em UTC e agrupa no horario de Brasilia: busca 1 dia a mais de cada lado
     # e o relatorio so usa os dias dentro do periodo.
     h0, h1 = ini - dt.timedelta(days=1), ate + dt.timedelta(days=1)
@@ -239,6 +242,7 @@ def cmd_relatorio(a):
     dias_mes = calendar.monthrange(ate.year, ate.month)[1]
     ini = inicio_dados(ate)
     P = a.dados
+    crm, auditoria = fonte_crm(P, ini, ate, ETAPAS_HS)
 
     meta = le_banco(P, "meta")
     ads = le_banco(P, "ads", obrigatorio=False)
@@ -281,7 +285,7 @@ def cmd_relatorio(a):
         prim = [camp[c]["primeiro"] for c in f["camps"]]
         f["estreia"] = d(min(prim)) if prim and all(prim) and d(min(prim)) > dia1 else None
     # IDs que o HubSpot gravou truncados (…510 no lugar de …514) voltam para a campanha certa
-    truncados = casa_ids_truncados(HS, set(camp), dia1, ate)
+    truncados = casa_ids_truncados(HS, set(camp), dia1, ate) if crm == "HubSpot" else {}
 
     def esperado_janela(e, x0, x1, estreia):
         """Esperado da janela = previsao do mes proporcional aos dias. Funil novo: so conta dias a partir da estreia,
@@ -380,6 +384,8 @@ def cmd_relatorio(a):
     o = []
     p = o.append
     p(f"# Análise diária — {fmt_d(dia1)} a {fmt_d(ate)} ({ate.day} de {dias_mes} dias)\n")
+    if crm == "Twenty":
+        p("**CRM:** Twenty · leads registrados em Medium Touch e No Touch.\n")
     if esp:
         p(f"**Plano do mês:** {esp['nota_geral'].replace(chr(10), ' · ')}\n")
     else:
@@ -419,13 +425,13 @@ def cmd_relatorio(a):
     if parados:
         p(f"Pararam antes do mês (só aparecem na semana que cruza o mês): {', '.join(parados)}.")
 
-    # 2. conferencia
-    p("\n## 2. Meta × HubSpot\n")
+    i_conferencia = len(o)
+    p("\n## Irregularidades\n" if crm == "Twenty" else "\n## 2. Meta × HubSpot\n")
     achados = []
     for fk, L in R.items():
         d3 = L["Últimos 3d"]
         if d3["m"]["inv"] > 0 and d3["h"]["leads"] == 0:
-            achados.append(f"**{funis[fk]['rotulo']}** gastou {brl(d3['m']['inv'])} nos últimos 3 dias e tem **0 lead** no HubSpot nesses dias.")
+            achados.append(f"**{funis[fk]['rotulo']}** gastou {brl(d3['m']['inv'])} nos últimos 3 dias e tem **0 lead** no {crm} nesses dias.")
     conhecidas = set(camp)
     sem_gasto = {}
     for cid, dias in HS["leads"].items():
@@ -448,13 +454,20 @@ def cmd_relatorio(a):
                [("leads", "leads_db", "leads"), ("MQL", "mqls_db", "mql"), ("RA", "ras_db", "ra")] if round(m["m"][b]) != round(m["h"][h])]
         if dif:
             difs.append(f"{funis[fk]['rotulo']} ({'; '.join(dif)})")
-    if difs:
+    if difs and crm == "HubSpot":
         achados.append("Banco diferente do HubSpot no mês (vale o HubSpot): " + " · ".join(difs) + ".")
-    p("\n".join(f"- {x}" for x in achados) if achados else "- Tudo bateu: cada funil que gastou gerou lead no HubSpot.")
+    if auditoria:
+        rotulos = {"sem_campanha": "sem campanha", "sem_canal": "sem canal", "id_reconciliado": "com ID de campanha reconciliado",
+                   "etapa_sem_data": "com etapa atual sem data", "valor_indisponivel": "com receita em BRL indisponível"}
+        achados.extend(f"{auditoria[k]} registro(s) {v} na coleta." for k, v in rotulos.items() if auditoria.get(k))
+    p("\n".join(f"- {x}" for x in achados) if achados else f"- Nenhuma irregularidade encontrada na coleta do {crm}.")
     fora = sorted(((c["nome"], soma_meta([cid], "Mês")["inv"]) for cid, c in camp.items() if cid not in acq), key=lambda x: -x[1])
     if fora:
         p("\nFora da análise de aquisição (outra intenção ou sem nomenclatura): "
           + "; ".join(f"{n[:45]} {brl(i)}" for n, i in fora if i) + ".")
+    irregularidades = o[i_conferencia:] if crm == "Twenty" else []
+    if irregularidades:
+        del o[i_conferencia:]
 
     # 3. janelas por funil
     p("\n## 3. Cada funil por janela\n")
@@ -542,6 +555,7 @@ def cmd_relatorio(a):
                     "etapas com menos de 5 na base ficam fora da ponta suspeita; "
                     "semana que cruza o mês usa o esperado deste mês")
     p("\n_Fora desta análise: " + "; ".join(fora_txt) + "._")
+    o.extend(irregularidades)
     print("\n".join(o))
 
 
@@ -549,6 +563,7 @@ def main():
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("consultas"); s.add_argument("--ate", required=True); s.set_defaults(fn=cmd_consultas)
+    s.add_argument("--crm", choices=("twenty", "hubspot"), default="hubspot")
     s = sub.add_parser("relatorio"); s.add_argument("--ate", required=True); s.add_argument("--dados", required=True); s.set_defaults(fn=cmd_relatorio)
     a = ap.parse_args()
     a.fn(a)

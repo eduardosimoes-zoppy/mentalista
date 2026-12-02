@@ -35,7 +35,9 @@ Se o usuário citar o nome antigo de uma página, entender a skill correspondent
 | Métricas do Meta Ads pela API (investimento, CTR, CPC, hook, hold, por campanha/conjunto/anúncio/funil) | "como foi o funil Comunidade semana passada", "hook rate dos vídeos", "quanto gastei em outubro" | `anthropic-skills:meta-ads` |
 | As mesmas métricas do Meta, mas pelo BANCO (ou quando a API estiver fora/lenta) | "puxa do banco", "no postgres", "mkt_metrics" | `banco-zoppy` |
 | Métricas do Google Ads | "Google", "Search", "grupo de anúncios", "parcela de impressões" | `banco-zoppy-gd` |
-| Leads, MQL, deals, reuniões, receita no HubSpot | "quantos MQL o funil trouxe", "leads do anúncio X", "reuniões do tráfego pago" | `hubspot-deals`, se disponível |
+| Leads, MQL, SQL, negócios, reuniões e receita atuais | "quantos MQL o funil trouxe", "leads do anúncio X", "reuniões do tráfego pago" | [`twenty-deals`](../twenty-deals/SKILL.md) |
+| Análise diária, diagnóstico, plano de ação ou verificação | "analisa meus funis", "por que piorou?", "a ação funcionou?" | [`mentalista`](../mentalista/SKILL.md) |
+| CRM histórico baseado no HubSpot | "reproduza o relatório de antes da migração" | `hubspot-deals`, se disponível |
 | Análise, diagnóstico, plano e verificação da aquisição | "analisa meu dia", "por que o funil caiu?", "o que eu faço?" | [`mentalista`](../mentalista/SKILL.md) |
 | O que é FALADO num vídeo de anúncio | "transcreve o criativo", "o que ele fala no 719.1" | `anthropic-skills:transcribe` |
 

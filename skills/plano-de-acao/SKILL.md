@@ -30,6 +30,8 @@ SKILL: `plano-de-acao` · PROJETO: Mentalista (passo 4 do MASP: plano de ação)
 
 ---
 
+Use o diagnóstico e os agregados do Twenty com a mesma janela. Se faltarem dados de qualificação, datas de etapa ou atribuição, proponha uma verificação de coleta ou rastreio antes de simular ganhos.
+
 ## 01 — Passo a passo
 
 **1. Base numérica** (mesma pasta de dados do diagnóstico):
@@ -96,7 +98,7 @@ Onde o funil está: CPMQL R$ x · CPRA R$ y · farol <🟢🟡🔴> · Alvo do m
 ## 03 — Catálogo e registro
 
 - **Catálogo:** `catalogo.json` (pasta desta skill), por ponta: Rastreio, Criativo, CPM, CTR, Lead/clique, MQL/Lead, RA/MQL e Replicação. Ver em tabela: `plano.py catalogo`. Quando o usuário trouxer uma ação nova ou corrigir um tempo, **atualizar o catálogo**. ⚠️ Os tempos (fazer e verificar) são provisórios até o usuário validar.
-- **Registro:** `acoes.csv` e `aprendizados.md` na pasta local `registro/` ou onde `MENTALISTA_REGISTRO`/`registro_dir` em `config.local.json` indicar. É a memória do método: a `verificacao-acoes` lê daqui. O registro do Notion (base ⚡ Ações) continua sendo do usuário; se ele pedir, gerar o texto ou o CSV para colar lá.
+- **Registro:** `acoes.csv` e `aprendizados.md` na pasta definida em `config.json` (`registro_dir`; hoje `CLAUDE/Projeto Mentalista/registro`). É a memória do método: a `verificacao-acoes` lê daqui. O registro do Notion (base ⚡ Ações) continua sendo do usuário; se ele pedir, gerar o texto ou o CSV para colar lá.
 
 ---
 

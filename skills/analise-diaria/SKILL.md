@@ -1,6 +1,6 @@
 ---
 name: analise-diaria
-description: Análise diária mastigada dos funis do Meta Ads da Zoppy contra o esperado do mês. Use quando o usuário pedir "análise de hoje", "análise diária", "como estão os funis", "como estamos no mês", "farol dos funis", "bate o Meta com o HubSpot", "estamos no ritmo da previsão?". Olha o mês, cada semana (segunda a domingo), os últimos 7 e os últimos 3 dias, para separar oscilação de problema real. Compara o realizado (Meta pelo banco + resultado pelo HubSpot) com a previsão do mês na planilha Google, dá o farol S/H/T de cada funil, confere Meta × HubSpot, mostra hook, hold e onde cada funil quebra, levanta os alertas de rotina e fecha com os 3 problemas do dia. Só lê dados, não mexe em campanha.
+description: Análise diária mastigada dos funis do Meta Ads da Zoppy contra o esperado do mês. Use quando o usuário pedir "análise de hoje", "análise diária", "como estão os funis", "como estamos no mês", "farol dos funis", "confere a atribuição no Twenty", "estamos no ritmo da previsão?". Olha o mês, cada semana (segunda a domingo), os últimos 7 e os últimos 3 dias, para separar oscilação de problema real. Compara o realizado (Meta pelo banco + resultado do Twenty) com a previsão do mês na planilha Google, dá o farol S/H/T de cada funil, registra irregularidades de atribuição, mostra hook, hold e onde cada funil quebra, levanta os alertas de rotina e fecha com os 3 problemas do dia. Só lê dados, não mexe em campanha.
 ---
 
 # analise-diaria
@@ -15,11 +15,11 @@ SKILL: `analise-diaria` · PROJETO: Mentalista (passo 1 do MASP: identificar o p
 
 ## 00 — Regras de ouro
 
-- **O que vale é o HubSpot.** O resultado que o Gerenciador mostra é irreal. Lead, MQL, SQL, RA, RR, venda e receita vêm sempre do HubSpot. O Meta só dá a entrega (investimento, impressões, cliques, CPM, CTR, hook, hold, frequência).
+- Resultados do CRM atual vêm do [Twenty](../twenty-deals/SKILL.md). A entrega (investimento, impressões, cliques, CPM, CTR, hook, hold e frequência) vem do Meta. O histórico anterior à migração usa a fonte original identificada.
 - **Os funis não são fixos.** Funis são pausados e lançados o tempo todo. **Quem manda são as campanhas que gastaram no período e a nomenclatura delas**: o funil é a tag que vem depois de CBO/ABO no nome, e só entra na análise de aquisição a campanha com intenção `[ACQ]`. Nunca usar lista fixa de IDs.
 - **Nenhum recorte é verdade absoluta.** Um funil só é "problema" quando o mês e as janelas recentes concordam. Ruim só nos 3 dias = oscilação, observar. Ruim no mês, na semana e nos 7 dias = problema real.
 - **Período padrão:** do dia 1º até **ontem** (hoje está incompleto). Se o usuário pedir outro corte, usar o dele e dizer qual foi.
-- **Coorte por data de criação do deal**; **lead do período = `recent_conversion_date`**; fuso de Brasília.
+- **Coorte pela criação no Twenty.** A data de entrada comprova a etapa. Os leads são registros do CRM, com recorte em Brasília.
 - **RA atrasa.** Lead dos últimos 2–3 dias ainda não foi agendado: nas janelas curtas, ler CPMQL e CPL, não CPRA.
 - **Amostra pequena:** com menos de 3 RA o CPRA é frágil; dizer isso.
 - Mostrar sempre o **ID** junto do nome da campanha.
@@ -28,7 +28,7 @@ SKILL: `analise-diaria` · PROJETO: Mentalista (passo 1 do MASP: identificar o p
 
 ## 01 — A previsão do mês (planilha Google)
 
-O esperado de cada funil fica numa planilha Google Sheets. **O formato padrão está em `config.json`. Configure os dados locais em `config.local.json`** (pasta desta skill):
+O esperado de cada funil fica numa planilha Google Sheets. **Onde ela está e como ler fica em `config.json`** (pasta desta skill):
 
 | Chave | Hoje |
 |---|---|
@@ -41,7 +41,7 @@ O esperado de cada funil fica numa planilha Google Sheets. **O formato padrão e
 
 O script `scripts/esperado.py` lê esse bloco e devolve, por funil, o mês inteiro, as taxas planejadas, os custos-alvo (CPM, CPL, CPMQL, CPRA, CPA, CPR), a nota de estratégia do funil e a nota geral do mês. O `calcula.py` já chama ele sozinho.
 
-**Se a planilha mudar** (outro arquivo, outra aba, outro nome de bloco): pedir o link/nome novo ao usuário e **atualizar a configuração em `config.local.json`**. Se o **formato** mudar (o bloco não segue mais o desenho "título na coluna A, blocos `OQT - FUNIL` com Investimento…Vendas, TM e NMRR em linhas"), ler a aba nova, mostrar ao usuário como ela está e ajustar o `esperado.py`. Até lá, seguir sem previsão (só farol S/H/T) e avisar.
+**Se a planilha mudar** (outro arquivo, outra aba, outro nome de bloco): pedir o link/nome novo ao usuário e **atualizar só o `config.json`**. Se o **formato** mudar (o bloco não segue mais o desenho "título na coluna A, blocos `OQT - FUNIL` com Investimento…Vendas, TM e NMRR em linhas"), ler a aba nova, mostrar ao usuário como ela está e ajustar o `esperado.py`. Até lá, seguir sem previsão (só farol S/H/T) e avisar.
 
 ---
 
@@ -49,7 +49,7 @@ O script `scripts/esperado.py` lê esse bloco e devolve, por funil, o mês intei
 
 **1. Gerar as consultas** (já com as datas de cada janela):
 
-    python -X utf8 "<PASTA DESTA SKILL>/scripts/calcula.py" consultas --ate <ontem AAAA-MM-DD>
+    python -X utf8 "<PASTA DESTA SKILL>/scripts/calcula.py" consultas --ate <ontem AAAA-MM-DD> --crm twenty
 
 `<PASTA DESTA SKILL>` é a pasta deste SKILL.md.
 
@@ -59,12 +59,12 @@ O script `scripts/esperado.py` lê esse bloco e devolve, por funil, o mês intei
 |---|---|---|
 | META | `zoppy_postgres` (query) | `meta.json` — o resultado **exatamente como voltou** (é uma linha só, compactada) |
 | ADS | `zoppy_postgres` (query) | `ads.json` — idem |
-| leads, mql, sql, ra, rr, venda, receita | HubSpot `query_crm_data` (`verbosityLevel: LOW`) | `<nome>.tsv` — o bloco "Dataset TSV" como voltou, com o cabeçalho |
+| Leads, MQL, SQL, RA, RR, vendas e receita | Comando Twenty impresso em `consultas` | Sete arquivos TSV e `crm-fonte.json` na mesma pasta do relatório |
 
 - As consultas do banco já vêm **compactadas** (cabeçalho e linhas num texto só, dentro de `[{"dados": "..."}]`). Salvar o resultado inteiro, sem transcrever nem reformatar: o script lê assim.
-- As consultas do HubSpot pegam um dia a mais de cada lado de propósito (o HubSpot filtra o dia em UTC e agrupa no horário de Brasília). O script só usa os dias certos.
-- Linhas com valor 0 podem ser deixadas de fora do TSV; nada mais pode ser mudado.
-- Se o resultado disser "Showing X of Y" com X menor que Y, a consulta foi cortada: refazer com `LIMIT` maior.
+- A coleta Twenty usa limites em Brasília e separa novos de importados. Se o mês, as semanas ou as janelas recentes atravessarem a migração sem cobertura comparável, entregue a cascata do intervalo coberto. Para reconstruir uma edição histórica, use `--crm hubspot` com a fonte histórica e salve em outra pasta.
+- A coleta deixa somente cabeçalho no TSV de uma etapa efetivamente zerada. Um arquivo ausente é uma coleta incompleta.
+- Junte a fonte de mídia e o CRM no mesmo recorte de dias completos.
 
 **3. Rodar o relatório:**
 
@@ -85,7 +85,7 @@ O script `scripts/esperado.py` lê esse bloco e devolve, por funil, o mês intei
    - *melhorando* / *estável contra o mês*. Quando o mês não está 🔴 mas os 7 e os 3 dias estão, a leitura acrescenta "mas acima do alvo nos 7 e nos 3 dias" (comparar só com o próprio mês esconde que o mês já está fora do alvo).
 
    ⚠️ **Os limites de oscilação (25% e 20%) são provisórios.** O usuário ainda vai definir a régua de oscilação de cada métrica; quando ele passar, trocar no `calcula.py` (função `leitura` e bloco de alertas) e nesta seção.
-2. **Meta × HubSpot:** funil que gastou nos últimos 3 dias com 0 lead no HubSpot · **IDs truncados**: o HubSpot às vezes grava o `utm_campaign` como número e perde os últimos dígitos (`…510` no lugar de `…514`); o script junta esses leads na campanha conhecida de mesmo tamanho a no máximo 16 de distância, lista cada caso e pede para corrigir na origem (formulário/LP) · leads de campanhas sem gasto (campanha antiga, UTM quebrada, teste) · diferenças banco × HubSpot (vale o HubSpot) · campanhas fora da aquisição.
+**Irregularidades ao final:** gasto sem leads registrados, UTMs incompletas ou conciliadas, etapas sem datas e campanhas fora do escopo.
 3. **Cada funil por janela:** tabela com verba, CPM, CTR, **hook rate** (vídeo 3s ÷ impressões), **hold rate** (75% ÷ 3s), leads, CPL, MQL, CPMQL, RA, CPRA e farol, mais a **ponta suspeita** do mês (a taxa da cascata mais abaixo do plano; etapas com menos de 5 na base ficam de fora).
 4. **Alertas de rotina:** mais de 7 dias sem anúncio novo · menos de 2 anúncios novos em 5 dias · CPM dos 3 dias 20% acima do mês · hook, hold ou CTR dos 3 dias 20% abaixo do mês · frequência subindo com CTR caindo.
 5. **Candidatos** aos problemas do dia, ordenados pelo farol.
@@ -115,7 +115,7 @@ A partir dos candidatos, escolher **até 3** e escrever, para cada um:
 
 ## 05 — Limitações (dizer no fim, em uma linha)
 
-- **%LP e Lead/LP:** o banco não tem page views. Com `META_ACCESS_TOKEN`, dá para puxar pela API (script do `gestor-trafego`, `get act_<META_AD_ACCOUNT_ID>/insights` com `actions` → `landing_page_view`). Sem token, ficam de fora.
+- **%LP e Lead/LP:** o banco não tem page views. Use a API da conta em `META_AD_ACCOUNT_ID` e leia `landing_page_view` em `actions` do endpoint `insights`. O script do `gestor-trafego` usa `META_ACCESS_TOKEN`.
 - **Frequência** é aproximada (o banco soma o alcance diário).
 - **Hook e hold da campanha** misturam vídeo e estático; conclusão de criativo é por anúncio.
 
@@ -125,8 +125,8 @@ A partir dos candidatos, escolher **até 3** e escrever, para cada um:
 
 | Problema | O que fazer |
 |---|---|
-| `zoppy_postgres` não responde (timeout 5432) | IP da máquina não liberado no RDS. Avisar e seguir só com o HubSpot |
+| `zoppy_postgres` não responde (timeout 5432) | IP da máquina não liberado no RDS. Informar a lacuna de mídia e seguir com o recorte confirmado no CRM |
 | Banco sem o dia de ontem | Avisar ("banco atualizado até <data>") e rodar com `--ate` no último dia disponível |
 | Erro da previsão (aba, chave, gspread) | O relatório sai sem esperado; avisar e ver a seção 01 |
 | Campanha sem nomenclatura padrão | Aparece em "fora da análise de aquisição"; avisar o usuário para corrigir o nome |
-| Consulta do HubSpot cortada | Refazer com `LIMIT` maior |
+| Cobertura insuficiente no Twenty | Identifique as datas cobertas. Mostre o recorte validado separado do histórico. |

@@ -1,11 +1,11 @@
 ---
 name: mentalista
-description: Skill MÃE de análise de tráfego da Zoppy (Projeto Mentalista). Recebe qualquer pedido de análise, diagnóstico, plano de ação ou verificação dos funis do Meta Ads, identifica o que é e chama a skill certa (analise-diaria, diagnostico-funil, analise-criativa, plano-de-acao, verificacao-acoes). Use quando o usuário pedir "analisa meu dia", "como estão os funis", "por que o funil X piorou", "o que está funcionando", "o que eu faço com esse funil", "as ações funcionaram", "roda o ciclo completo" ou qualquer pedido de análise de tráfego sem nomear uma skill. Para EXECUTAR em campanha (subir, editar, pausar), a skill é a gestor-trafego.
+description: Skill MÃE de análise de tráfego da Zoppy (Projeto Mentalista). Recebe qualquer pedido de análise, diagnóstico, plano de ação ou verificação dos funis do Meta Ads, identifica o que é e chama a skill certa (analise-diaria, diagnostico-funil, plano-de-acao, verificacao-acoes). Use quando o usuário pedir "analisa meu dia", "como estão os funis", "por que o funil X piorou", "o que está funcionando", "o que eu faço com esse funil", "as ações funcionaram", "roda o ciclo completo" ou qualquer pedido de análise de tráfego sem nomear uma skill. Para EXECUTAR em campanha (subir, editar, pausar), a skill é a gestor-trafego.
 ---
 
 # mentalista (skill mãe)
 
-Papel: analista de tráfego da Zoppy. O objetivo é deixar os funis do Meta **constantes**, melhorando todas as pontas, pelo método MASP/PDCA. Esta skill entende o pedido, chama a filha certa e segue as instruções DELA. Leia o [contexto da operação](../analise-diaria/references/contexto-operacao.md). Carregue o `SKILL.md` da filha na pasta irmã quando a interface não oferecer uma ferramenta de skills.
+Papel: analista de tráfego da Zoppy. O objetivo é deixar os funis do Meta **constantes**, melhorando todas as pontas, pelo método MASP/PDCA. Esta skill entende o pedido, chama a filha certa e segue as instruções DELA. Contexto da operação: `../analise-diaria/references/contexto-operacao.md`.
 
 ## 00 — FASE ATUAL: TESTE (sem execução)
 
@@ -24,7 +24,7 @@ Para sair da fase de teste: o usuário diz que os planos estão aprovados. Aí e
 
 | O que eu peço | Passo do método | Skill |
 |---|---|---|
-| "análise de hoje", "como estão os funis", "farol", "bate Meta com HubSpot" | 1. Identificar | `analise-diaria` |
+| "análise de hoje", "como estão os funis", "farol", "confere mídia e rastreio no Twenty" | 1. Identificar | `analise-diaria` |
 | "por que o funil X piorou?", "o que está funcionando no X?", "o que dá para replicar?" | 2 e 3. Desdobrar e achar a causa | `diagnostico-funil` |
 | "analisa a copy/LP/arte do X", "o anúncio casa com a página?", "o que esse criativo tem de diferente?" | 3. Causa qualitativa (o que o lead viu) | `analise-criativa` |
 | "o que eu faço?", "monta o plano", "quanto melhora se…", "como replico?" | 4. Plano de ação | `plano-de-acao` |
@@ -49,7 +49,7 @@ Entre uma skill e outra, dizer em uma linha o que foi concluído e qual é a pr�
 
 ## 03 — Regras que valem para todas
 
-- **O que vale é o HubSpot.** O resultado do Gerenciador é irreal.
+- **Resultado CRM atual: [twenty-deals](../twenty-deals/SKILL.md).** Leads vêm de Medium Touch e No Touch, MQL e SQL vêm de Medium Touch, RA em diante vem de Negócios · Sales. A mídia vem do Meta. Use HubSpot para o histórico comprovado e explique a cobertura da transição.
 - **Os funis não são fixos:** quem manda são as campanhas que gastaram e a nomenclatura (`[ACQ]`, funil depois de CBO/ABO).
 - **Nenhum recorte é verdade absoluta:** mês, semana, 7 e 3 dias juntos. As réguas de oscilação ainda são provisórias.
 - **Funil bom também se analisa.**

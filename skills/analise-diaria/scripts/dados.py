@@ -10,7 +10,36 @@ le_banco(pasta, nome) aceita qualquer um destes formatos no arquivo <nome>.json 
   - so o texto compactado (com TAB e quebras de linha reais, ou com \\t e \\n escritos)
   - o formato antigo: lista JSON de objetos, uma linha por objeto
 """
+import datetime as dt
 import json, os
+from pathlib import Path
+
+
+def fonte_crm(pasta, inicio, ate, etapas):
+    marcador = Path(pasta) / "crm-fonte.json"
+    if not marcador.exists():
+        return "HubSpot", {}
+    try:
+        dados = json.loads(marcador.read_text(encoding="utf-8"))
+        primeiro = dt.date.fromisoformat(dados["inicio"])
+        ultimo = dt.date.fromisoformat(dados["ate"])
+        if dados["fonte"] != "Twenty" or primeiro > ultimo:
+            raise ValueError("fonte ou datas inválidas")
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        raise SystemExit(f"Metadados da coleta CRM inválidos: {exc}") from exc
+    faltam = [k for k in etapas if not (marcador.parent / f"{k}.tsv").is_file()]
+    if faltam:
+        raise SystemExit(f"Coleta Twenty incompleta. Faltam: {', '.join(faltam)}.")
+    if primeiro > inicio or ultimo != ate:
+        raise SystemExit(f"Cobertura Twenty {primeiro} a {ultimo}. O relatório exige {inicio} a {ate}; "
+                         "use a cascata do recorte coberto e apresente o histórico separadamente.")
+    return "Twenty", dados.get("irregularidades", {})
+
+
+def instrucao_twenty(inicio, ate, ids=()):
+    script = Path(__file__).resolve().parents[2] / "twenty-deals" / "scripts" / "collect-funnel.ps1"
+    filtro = ' -Campanha ' + ",".join(ids) if ids else ""
+    print(f'-- TWENTY: & "{script}" -Inicio {inicio} -Ate {ate} -Dados "<pasta>"{filtro}')
 
 
 def sql_compacto(colunas, sql_interno):

@@ -49,6 +49,7 @@ def cmd_catalogo(a):
 def cmd_simula(a):
     ate = D.d(a.ate); hoje = D.d(a.hoje) if a.hoje else ate + dt.timedelta(days=1)
     x0 = ate.replace(day=1); P = a.dados
+    D.fonte_crm(P, x0, ate, ["leads", "mql", "ra"])
     dias_mes = calendar.monthrange(ate.year, ate.month)[1]
     dia = sorted(D.le_banco(P, "dia"), key=lambda r: r["dia"])
     ads = D.le_banco(P, "ads")

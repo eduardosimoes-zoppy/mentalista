@@ -9,7 +9,7 @@ SKILL: `verificacao-acoes` · PROJETO: Mentalista (passos 6, 7 e 8 do MASP: veri
 
 **O que entrega:** para cada ação executada, o **antes × depois**, um **veredito**, a **análise do desvio** (por que ficou diferente do esperado e o que fazer) e o **aprendizado** registrado. Fecha o ciclo aberto pela `plano-de-acao`.
 
-Lê o registro da `plano-de-acao` (`acoes.csv`, na pasta local `registro/` ou onde a configuração da `plano-de-acao` indicar). Não mexe em campanha.
+Lê o registro da `plano-de-acao` (`acoes.csv`, na pasta definida em `../plano-de-acao/config.json`). Não mexe em campanha.
 
 ---
 
@@ -20,7 +20,7 @@ Lê o registro da `plano-de-acao` (`acoes.csv`, na pasta local `registro/` ou on
 - **Uma ação raramente age sozinha.** Sempre olhar: outras ações no mesmo funil no período (o script lista), mudança de verba entre as janelas (o script avisa a partir de 20%) e o que a `analise-diaria` mostrou no período.
 - **Volume pequeno engana.** Com menos de 5 MQL numa das janelas, dizer que a oscilação normal pode explicar a variação. Não declarar vitória nem derrota em cima de 1 ou 2 MQL.
 - **Ponta que melhora sem o resultado acompanhar não é sucesso.** Ex.: CPL caiu e o CPMQL piorou = lead mais barato e menos qualificado. O veredito é "parcial".
-- **O que vale é o HubSpot.**
+- Use o [Twenty](../twenty-deals/SKILL.md) para resultados atuais. Para antes × depois, mantenha a mesma fonte, o mesmo critério de captação e janelas comparáveis. Se a ação cruzar a migração, registre a limitação e evite atribuir a diferença à ação.
 - **Todo fechamento gera aprendizado**, inclusive (e principalmente) quando não funcionou.
 
 ---
@@ -35,11 +35,11 @@ Traz quatro listas: prontas para verificar · executadas aguardando a data · pl
 
 **2. Para cada ação pronta, gerar as consultas:**
 
-    python -X utf8 "<PASTA DESTA SKILL>/scripts/verifica.py" consultas --id <A-0001> --hoje <hoje> [--dias 7]
+    python -X utf8 "<PASTA DESTA SKILL>/scripts/verifica.py" consultas --id <A-0001> --hoje <hoje> [--dias 7] --crm twenty
 
 Janelas: **antes** = os 7 dias antes do dia da execução; **depois** = do dia seguinte até 7 dias (ou até ontem). O dia da execução fica de fora.
 
-**3. Rodar e salvar** numa pasta de dados nova (scratchpad, ex.: `verif-<id>/`): DIA no `zoppy_postgres` → `dia.json` (o resultado exatamente como voltou, uma linha compactada); leads, mql e ra no HubSpot `query_crm_data` (`verbosityLevel: LOW`) → `leads.tsv`, `mql.tsv`, `ra.tsv` (o "Dataset TSV" com o cabeçalho; linhas com 0 podem ficar de fora).
+**3. Rodar e salvar** numa pasta de dados nova (scratchpad, ex.: `verif-<id>/`): DIA no `zoppy_postgres` → `dia.json` (o resultado exatamente como voltou, uma linha compactada); rode o comando Twenty indicado para salvar os TSV de CRM e `crm-fonte.json` na mesma pasta. Lead inclui Medium Touch e No Touch. RA vem de Negócios · Sales.
 
 **4. Rodar a verificação:**
 

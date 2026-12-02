@@ -1,0 +1,4 @@
+interface:
+  display_name: "Twenty Deals"
+  short_description: "Leads, negócios e funil em cascata no Twenty da Zoppy"
+  default_prompt: "Use $twenty-deals para montar a cascata de tráfego pago do Twenty para o último período fechado."

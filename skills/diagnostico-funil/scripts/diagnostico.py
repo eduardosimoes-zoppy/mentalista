@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
 """diagnostico.py - contas da skill diagnostico-funil (um funil por vez).
 
-  consultas --ate AAAA-MM-DD --ids ID1[,ID2]
-      Imprime as consultas (banco e HubSpot) para as campanhas do funil.
+  consultas --ate AAAA-MM-DD --ids ID1[,ID2] --crm twenty
+      Imprime as consultas de mídia e o comando de coleta do Twenty. Para histórico, use --crm hubspot.
   relatorio --ate AAAA-MM-DD --funil NOME --dados PASTA [--modo auto|problema|sucesso]
       Le os resultados salvos e imprime o diagnostico em markdown.
 
 Arquivos na PASTA:
   dia.json   consulta DIA  (serie diaria do funil, banco), salva EXATAMENTE como o MCP devolveu
   ads.json   consulta ADS  (por anuncio e janela, banco), idem
-  leads.tsv mql.tsv sql.tsv ra.tsv rr.tsv venda.tsv receita.tsv  (HubSpot, por utm_target e dia; com 2+ campanhas,
-             colar o resultado de cada uma no mesmo arquivo, um embaixo do outro, com o cabecalho)
+  leads.tsv mql.tsv sql.tsv ra.tsv rr.tsv venda.tsv receita.tsv   CRM por utmTarget e dia.
+  crm-fonte.json   manifesto da coleta Twenty, ausente nos dados legados do HubSpot.
 
 Janelas: Mes (dia 1 ate --ate), 7 dias anteriores (ate-13 a ate-7), Ultimos 7 dias. Serie diaria: ultimos 14 dias.
 """
@@ -19,7 +19,7 @@ import argparse, calendar, datetime as dt, json, math, os, re, sys
 AQUI = os.path.dirname(os.path.abspath(__file__))
 # reaproveita a leitura da previsao da skill analise-diaria (pasta irma)
 sys.path.insert(0, os.path.join(AQUI, "..", "..", "analise-diaria", "scripts"))
-from dados import le_banco, sql_compacto  # noqa: E402
+from dados import fonte_crm, instrucao_twenty, le_banco, sql_compacto  # noqa: E402
 
 STAGE = {"sql": "205124023", "ra": "135818547", "rr": "135818548", "venda": "135818551"}
 ETAPAS_HS = ["leads", "mql", "sql", "ra", "rr", "venda", "receita"]
@@ -74,6 +74,9 @@ join estreia e on e.ad_id = a.ad_id
 where a.campaign_id in ({lst})
 group by 1, 2, e.d0, e.d1 having sum(a.spend) >= 1"""))
     print()
+    if a.crm == "twenty":
+        instrucao_twenty(ini, ate, ids)
+        return
     h0, h1 = ini - dt.timedelta(days=1), ate + dt.timedelta(days=1)
     print("-- HUBSPOT (query_crm_data, verbosityLevel LOW). Uma por campanha; salvar o 'Dataset TSV' no arquivo indicado.")
     for cid in ids:
@@ -156,6 +159,7 @@ def esperado_funil(ate, funil):
 # ---------------------------------------------------------------- relatorio
 def cmd_relatorio(a):
     ate = d(a.ate); J = janelas(ate); ini = inicio(ate); P = a.dados
+    crm, _ = fonte_crm(P, ini, ate, ETAPAS_HS)
     dias_mes = calendar.monthrange(ate.year, ate.month)[1]
     dia = sorted(le_banco(P, "dia"), key=lambda r: r["dia"])
     ads = le_banco(P, "ads")
@@ -206,6 +210,8 @@ def cmd_relatorio(a):
 
     o = []; p = o.append
     p(f"# Diagnóstico — {a.funil.upper()} — {fd(ate.replace(day=1))} a {fd(ate)}\n")
+    if crm == "Twenty":
+        p("**CRM:** Twenty · leads registrados em Medium Touch e No Touch.\n")
     rot_modo = {"problema": "🔴 PROBLEMA — do sintoma até a causa", "sucesso": "🟢 SUCESSO — o que está funcionando e como replicar",
                 "ambos": "🟡 HOLD — o que está segurando o funil E o que está funcionando"}[modo]
     p(f"**Modo:** {rot_modo}"
@@ -408,7 +414,7 @@ def cmd_relatorio(a):
         p("- Ideias de replicação para validar: nova versão (.2) do vencedor mudando só uma coisa · mesmo ângulo/mensagem em vídeo · "
           "mesma peça adaptada para outro funil com o mesmo público · escala de verba se o farol segue 🟢 nos 7 dias.")
     fora = ["hook/hold por anúncio e %LP precisam da API do Meta"]
-    if faltou: fora.append("faltou do HubSpot: " + ", ".join(faltou))
+    if faltou: fora.append(f"faltou do {crm}: " + ", ".join(faltou))
     p("\n_Limites: " + "; ".join(fora) + "; criativo é agrupado pelo código (soma todos os IDs do mesmo criativo)._")
     print("\n".join(o))
 
@@ -417,6 +423,7 @@ def main():
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("consultas"); s.add_argument("--ate", required=True); s.add_argument("--ids", required=True); s.set_defaults(fn=cmd_consultas)
+    s.add_argument("--crm", choices=("twenty", "hubspot"), default="hubspot")
     s = sub.add_parser("relatorio"); s.add_argument("--ate", required=True); s.add_argument("--funil", required=True)
     s.add_argument("--dados", required=True); s.add_argument("--modo", default="auto", choices=["auto", "problema", "sucesso", "hold"])
     s.set_defaults(fn=cmd_relatorio)

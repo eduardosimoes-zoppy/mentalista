@@ -5,12 +5,13 @@ A skill `mentalista` conduz a análise e o `gestor-trafego` encaminha a execuç�
 | Skill | Passo do método | O que entrega | Pedido típico |
 |---|---|---|---|
 | `mentalista` (mãe) | — | Identifica o pedido, chama a filha e conduz o ciclo completo | "analisa meu dia", "roda o ciclo" |
-| `analise-diaria` | 1. Identificar | Meta × HubSpot por funil, em 4 recortes (mês, semanas seg–dom, 7 e 3 dias), contra a previsão do mês: farol S/H/T, conferência, hook e hold, ponta suspeita, alertas e os 3 problemas do dia | "análise de hoje", "como estão os funis?" |
+| `analise-diaria` | 1. Identificar | Entrega Meta e resultado do Twenty por funil, em 4 recortes (mês, semanas seg–dom, 7 e 3 dias), contra a previsão do mês: farol S/H/T, conferência, hook e hold, ponta suspeita, alertas e os 3 problemas do dia | "análise de hoje", "como estão os funis?" |
 | `diagnostico-funil` | 2 e 3. Desdobrar e achar a causa | Um funil por vez. 🔴 problema: onde quebrou, em qual criativo, quando e por quê. 🟢 sucesso: o que funciona e hipóteses de replicação. 🟡 hold: os dois | "por que o Plano piorou?", "o que está funcionando no Nuvemshop?" |
 | `analise-criativa` | 3. Investigar a causa qualitativa | Checklist de criativos, roteiros, copy e LP, ligado às métricas do funil | "analisa a copy e a LP" |
 | `plano-de-acao` | 4. Plano | Todas as ações possíveis, com tipo, quem executa, tempo e **quanto melhora** (CPMQL, CPRA e reuniões: hoje → meio caminho → no plano). Registra as escolhidas | "monta o plano", "como replico?" |
 | `gestor-trafego` | 5. Executar | Sobe, edita e pausa no Meta, sempre com OK e sem publicar | "sobe o ad", "pausa o 668.1" |
 | `verificacao-acoes` | 6, 7 e 8. Verificar, corrigir, padronizar | Antes × depois de cada ação, veredito, desvio, ação corretiva e aprendizado registrado | "funcionou?", "o que tem para verificar?" |
+| `twenty-deals` | Coleta do CRM | Consulta leads e negócios e fornece a cascata agregada, com cobertura e irregularidades | "quantas reuniões foram agendadas?", "puxa o funil" |
 
 ## Como as peças se ligam
 
@@ -22,10 +23,12 @@ analise-diaria ──► diagnostico-funil ──► plano-de-acao ──► ges
         └──────────────── registro/acoes.csv e aprendizados.md ◄─────────────────────────┘
 ```
 
-- **Dados do Meta:** banco `mkt_metrics` (MCP `zoppy_postgres`). **Resultado:** HubSpot. **Previsão do mês:** planilha Google (configurada em `skills/analise-diaria/config.local.json`).
+- **Dados do Meta** no banco `mkt_metrics` (MCP `zoppy_postgres`). **Resultado atual** no Twenty, com o histórico identificado pela fonte correspondente. **Previsão do mês** na planilha Google (configurada em `skills/analise-diaria/config.local.json`).
 - **Contas:** sempre pelos scripts de cada skill (`calcula.py`, `diagnostico.py`, `plano.py`, `verifica.py`). As consultas do banco voltam compactadas e são lidas pelo `dados.py` da `analise-diaria`, que as outras skills reaproveitam.
 - **Registro das ações:** pasta `registro/` deste projeto (`acoes.csv` e `aprendizados.md`), configurável em `skills/plano-de-acao/config.local.json`. Ela é criada na primeira ação registrada.
 - **Catálogo de ações:** `plano-de-acao/catalogo.json`.
+
+O [coletor compartilhado do Twenty](skills/twenty-deals/SKILL.md) gera os TSVs para análise diária, diagnóstico, simulação e verificação. O manifesto de cobertura registra o período e a fonte da coleta para preservar comparações válidas.
 
 ## O que ainda é provisório (esperando a sua régua)
 

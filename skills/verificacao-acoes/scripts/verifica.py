@@ -3,14 +3,14 @@
 
   pendentes --hoje AAAA-MM-DD
       O que ja pode ser verificado, o que ainda esta aguardando e o que esta atrasado.
-  consultas --id A-0001 --hoje AAAA-MM-DD [--dias 7]
-      Consultas (banco e HubSpot) das janelas antes e depois da execucao.
+  consultas --id A-0001 --hoje AAAA-MM-DD [--dias 7] --crm twenty
+      Consultas de mídia e comando de coleta do Twenty. Para histórico, use --crm hubspot.
   relatorio --id A-0001 --dados PASTA --hoje AAAA-MM-DD [--dias 7]
       Tabela antes x depois, a metrica-alvo da acao e um veredito sugerido.
 
 Janelas: ANTES = os N dias antes do dia da execucao; DEPOIS = do dia seguinte a execucao ate N dias (ou ate ontem).
 O dia da execucao fica fora (dia de transicao).
-Arquivos na PASTA: dia.json (banco) e leads.tsv, mql.tsv, ra.tsv (HubSpot, o "Dataset TSV" com cabecalho).
+Arquivos na PASTA: dia.json (banco) e leads.tsv, mql.tsv, ra.tsv do CRM, com crm-fonte.json no Twenty.
 """
 import argparse, datetime as dt, json, os, re, sys
 
@@ -18,7 +18,7 @@ AQUI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(AQUI, "..", "..", "plano-de-acao", "scripts"))
 import registro as REG  # noqa: E402
 sys.path.insert(0, os.path.join(AQUI, "..", "..", "analise-diaria", "scripts"))
-from dados import le_banco, sql_compacto  # noqa: E402
+from dados import fonte_crm, instrucao_twenty, le_banco, sql_compacto  # noqa: E402
 
 MENOR_MELHOR = {"CPM", "CPL", "CPMQL", "CPRA", "CPC"}
 LIMITE = 0.10  # variacao minima para dizer que mexeu (PROVISORIO)
@@ -78,6 +78,9 @@ def cmd_consultas(a):
 from v_campaign_daily_facebook where campaign_id in ({lst}) and date between '{a0}' and '{d1}'
 group by 1"""))
     print()
+    if a.crm == "twenty":
+        instrucao_twenty(a0, d1, ids)
+        return
     h0, h1 = a0 - dt.timedelta(days=1), d1 + dt.timedelta(days=1)
     print("-- HUBSPOT (query_crm_data, verbosityLevel LOW). Uma por campanha; salvar o 'Dataset TSV' no arquivo indicado.")
     for cid in ids:
@@ -113,6 +116,7 @@ def le_dias(path):
 def cmd_relatorio(a):
     r = acao(a.id); hoje = d(a.hoje); exe = d(r["executada_em"])
     (a0, a1), (d0, d1) = janelas(exe, hoje, a.dias)
+    crm, _ = fonte_crm(a.dados, a0, d1, ["leads", "mql", "ra"])
     dia = le_banco(a.dados, "dia")
     HS = {k: le_dias(os.path.join(a.dados, f"{k}.tsv")) for k in ["leads", "mql", "ra"]}
     faltou = [k for k, v in HS.items() if v is None]
@@ -142,6 +146,8 @@ def cmd_relatorio(a):
 
     o = []; p = o.append
     p(f"# Verificação — {r['id']} · {r['funil']}\n")
+    if crm == "Twenty":
+        p("**CRM:** Twenty · leads registrados em Medium Touch e No Touch.\n")
     p(f"**Ação:** {r['acao']} ({r['tipo']}) · executada em {fd(exe)}")
     p(f"**Causa atacada:** {r['causa'] or '—'}")
     p(f"**Métrica-alvo:** {r['metrica']} · antes (no plano): {r['valor_antes'] or '—'} · esperado: {r['valor_esperado'] or '—'}"
@@ -158,7 +164,10 @@ def cmd_relatorio(a):
 
     if (A["MQL/Lead"] or 0) > 1 or (B["MQL/Lead"] or 0) > 1:
         p("")
-        p("_MQL/Lead acima de 100% = mais negócios criados que leads contados na janela (lead que já existia, ou formulário e negócio em dias diferentes). Ler pelo volume._")
+        if crm == "Twenty":
+            p("_MQL/Lead acima de 100% indica divergência na coleta. Confira se os MQLs pertencem à mesma base de leads antes de concluir._")
+        else:
+            p("_MQL/Lead acima de 100% = mais negócios criados que leads contados na janela (lead que já existia, ou formulário e negócio em dias diferentes). Ler pelo volume._")
     # outras acoes no mesmo funil dentro das janelas
     outras = [x for x in REG.le() if x["id"] != r["id"] and x["funil"].upper() == r["funil"].upper()
               and x["executada_em"] and a0 <= d(x["executada_em"]) <= d1]
@@ -202,7 +211,7 @@ def cmd_relatorio(a):
             ver = f"⚪ **Sem efeito claro**: {alvo} variou {m:+.0%} ({fmt[alvo](A[alvo])} → {fmt[alvo](B[alvo])}), dentro de ±{LIMITE:.0%}."
     p(ver + (" _(" + "; ".join(avisos) + ")_" if avisos else ""))
     p(f"\n_O veredito é sugestão do script (limite de ±{LIMITE:.0%}, provisório). A IA confere com as outras ações do período, a verba "
-      f"e o que era esperado, e fecha com resultado e aprendizado._" + (f" Faltou do HubSpot: {', '.join(faltou)}." if faltou else ""))
+      f"e o que era esperado, e fecha com resultado e aprendizado._" + (f" Faltou do {crm}: {', '.join(faltou)}." if faltou else ""))
     print("\n".join(o))
 
 
@@ -214,6 +223,8 @@ def main():
         s.add_argument("--dias", type=int, default=7); s.set_defaults(fn=fn)
         if nome == "relatorio":
             s.add_argument("--dados", required=True)
+        else:
+            s.add_argument("--crm", choices=("twenty", "hubspot"), default="hubspot")
     a = ap.parse_args(); a.fn(a)
 
 

@@ -47,7 +47,7 @@ O que se espera de cada funil é definido no começo do mês no Google Sheets. C
 
 ```
 Investimento → Impressões → Cliques no link → Page views → Leads → MQL → SQL → RA → RR → Venda → NMRR
-   (Meta)        (Meta)          (Meta)          (Meta)     (HubSpot: formulários + deals)
+   (Meta)        (Meta)          (Meta)          (Meta)     (Twenty: Leads até SQL, Negócios de RA em diante)
 ```
 
 **Árvore do CPRA** — o CPRA é o produto das pontas. Quando ele piora, uma (ou mais) destas mudou:
@@ -61,11 +61,11 @@ CPRA = CPM ÷ 1000 ÷ ( CTR link × %LP × Lead/LP × MQL/Lead × RA/MQL )
 | Leilão | CPM | Meta | público saturado, criativo penalizado, campanha sem ads novos |
 | Criativo | Hook, Hold, CTR link | Meta | gancho, desenvolvimento, oferta/CTA |
 | Clique → página | %LP (page views ÷ cliques) | Meta | página lenta, link quebrado, clique acidental |
-| Página → lead | Lead/LP | Meta + HubSpot | página, formulário, Typebot |
-| Qualificação | MQL/Lead | HubSpot | público errado (faturamento < R$10 mil, segmento "Outros") |
-| SDR | RA/MQL (e SQL) | HubSpot | contato, SLA, agenda |
-| Comparecimento | RR/RA | HubSpot | no-show |
-| Comercial | Venda/RR, ticket | HubSpot | proposta, preço, fit |
+| Página → lead | Lead/LP | Meta + Twenty | página, formulário, Typebot |
+| Qualificação | MQL/Lead | Twenty | público errado (faturamento < R$10 mil, segmento "Outros") |
+| SDR | RA/MQL (e SQL) | Twenty | contato, SLA, agenda |
+| Comparecimento | RR/RA | Twenty | no-show |
+| Comercial | Venda/RR, ticket | Twenty | proposta, preço, fit |
 
 ---
 
@@ -74,20 +74,21 @@ CPRA = CPM ÷ 1000 ÷ ( CTR link × %LP × Lead/LP × MQL/Lead × RA/MQL )
 | Dado | Fonte |
 |---|---|
 | Entrega (investimento, alcance, impressões, frequência, CPM, cliques, CTR, CPC, hook, hold, page views) | **Meta**: banco `mkt_metrics` (MCP zoppy_postgres) ou API do Meta |
-| Leads | **HubSpot**: envios de formulário (todos os ~155 formulários, nunca lista fixa) |
-| MQL, SQL, RA, RR, venda, receita | **HubSpot**: deals do Sales Pipeline 2.0 (`70103329`) |
+| Leads registrados | **Twenty:** Medium Touch + No Touch, um registro por ID |
+| MQL, SQL | **Twenty:** datas de entrada em Medium Touch |
+| RA, RR, venda e receita | **Twenty:** Negócios do pipeline Sales e datas das etapas |
 
-- **Resultado vem sempre do HubSpot.** Não usar as conversões que o Meta registra.
+- **CRM atual: Twenty.** Para o histórico, identifique a fonte publicada e a cobertura. Para envios de formulário, informe a fonte de eventos quando homologada.
 - **CTR e CPC são sempre de clique no link.**
-- **Sempre mostrar o ID** junto do nome (campanha, conjunto, anúncio). O ID liga Meta ↔ HubSpot (`deal__utm_campaign` = ID da campanha).
-- **Agrupar por ID de campanha**, não por `utm_medium` (medium se repete entre campanhas).
-- **Criativo se mede pelo código** (`197.1`) no `utm_target`, somando todos os IDs de anúncio dele.
-- **Coorte por `createdate`** do deal + origem Tráfego pago + `utm_source` facebook + `hs_v2_date_entered_<etapa>` preenchida.
-- **Lead do dia** = `recent_conversion_date`, não `createdate`.
+- **Sempre mostrar o ID** junto do nome. O ID liga mídia e CRM pelo campo `utmCampaign` do Twenty.
+- **Agrupar por ID de campanha**, não por `utmMedium` (o mesmo meio pode aparecer em campanhas diferentes).
+- **Criativo se mede pelo código** (`197.1`) no `utmTarget`, somando todos os IDs de anúncio dele.
+- **Coorte por `createdAt`** em cada objeto, origem `PAID_TRAFFIC` e datas de entrada verificadas.
+- **Lead do dia** é o registro criado no Twenty no fuso de Brasília. A data de envio requer fonte de formulário homologada.
 - **Fuso:** Brasília (início do dia = 03:00 UTC).
 - **Semana** = segunda a domingo. A semana corrente sai subestimada (lead de sexta só agenda na segunda).
-- Descartar `utm_campaign = {{campaign.id}}` (macro quebrado; usar medium como alternativa), `teste_campaign` e `utm_source` começando com `teste`.
-- Lançamentos (pipeline `147270917`, campos `_lanc`) ficam fora da análise de aquisição.
+- Investigue `utmCampaign` quebrada, marcadores de teste, ChatIA e WPP. Reconcilie apenas atribuições verificáveis.
+- Lançamentos ficam fora do recorte de aquisição. Use o catálogo de campanhas e a origem confirmada.
 - Etapas do Sales Pipeline 2.0: MQL `135818546` · SQL `205124023` · RA `135818547` · RR `135818548` · Closed Won `135818551` · Closed Lost `135818552`.
 
 ---
@@ -95,7 +96,7 @@ CPRA = CPM ÷ 1000 ÷ ( CTR link × %LP × Lead/LP × MQL/Lead × RA/MQL )
 ## 6. A rotina diária (como o trabalho acontece hoje)
 
 1. Ver os resultados no **Meta** e no **relatório do banco** (zoppy_postgres).
-2. **Bater Meta com HubSpot.** O resultado que o Gerenciador mostra é irreal; **vale o que chega no CRM**. A conferência mostra se cada campanha que gastou está gerando lead de verdade no HubSpot (UTM chegando, nada caindo em campanha errada).
+2. **Conferir o resultado no Twenty.** Cruze cada campanha ativa com os resultados CRM. Coloque lacunas de UTMs e datas de etapas em Irregularidades.
 3. **Monitorar contra o esperado do mês**: cada funil contra o OQT da `Previsão <Mês>`, proporcional aos dias, com farol.
 4. **Olhar quatro recortes** — mês, cada semana (segunda a domingo), últimos 7 e últimos 3 dias — para separar oscilação de problema real. Nenhum recorte sozinho é verdade absoluta.
 

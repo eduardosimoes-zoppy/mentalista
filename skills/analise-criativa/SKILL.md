@@ -1,6 +1,6 @@
 ---
 name: analise-criativa
-description: Análise de QUALIDADE dos inputs dos funis do Meta Ads da Zoppy — o que não é número - legenda do anúncio (inclusive várias versões de texto e carrossel), roteiro e vídeo, arte de estático, LP e o casamento entre eles. Avalia cada peça por um checklist fixo, liga cada item à ponta da cascata que ele mexe (CTR, hook, hold, Lead/clique, MQL/Lead), lê junto o número do anúncio (hook, hold, %LP do Meta; leads e MQL do HubSpot), guarda uma ficha por peça na biblioteca do Projeto Mentalista e registra etiquetas para cruzar qualidade × resultado. Use quando o usuário pedir "analisa a copy do X", "analisa o vídeo X", "analisa a LP do funil Y", "o anúncio casa com a página?", "por que esse criativo não converte?", "o que esse vencedor tem de diferente?", ou quando o diagnostico-funil apontar CTR, hook, hold, Lead/clique ou MQL/Lead como a ponta quebrada. Só lê.
+description: Análise de QUALIDADE dos inputs dos funis do Meta Ads da Zoppy — o que não é número - legenda do anúncio (inclusive várias versões de texto e carrossel), roteiro e vídeo, arte de estático, LP e o casamento entre eles. Avalia cada peça por um checklist fixo, liga cada item à ponta da cascata que ele mexe (CTR, hook, hold, Lead/clique, MQL/Lead), lê junto o número do anúncio (hook, hold, %LP do Meta; leads e MQL do Twenty), guarda uma ficha por peça na biblioteca do Projeto Mentalista e registra etiquetas para cruzar qualidade × resultado. Use quando o usuário pedir "analisa a copy do X", "analisa o vídeo X", "analisa a LP do funil Y", "o anúncio casa com a página?", "por que esse criativo não converte?", "o que esse vencedor tem de diferente?", ou quando o diagnostico-funil apontar CTR, hook, hold, Lead/clique ou MQL/Lead como a ponta quebrada. Só lê.
 ---
 
 # analise-criativa
@@ -16,15 +16,15 @@ SKILL: `analise-criativa` · PROJETO: Mentalista. É a parte **qualitativa** do 
 ## 00 — Regras de ouro
 
 - **Status primeiro.** Antes de analisar, puxar o status de cada anúncio. Análise e sugestões são para o que está **ativo**. Anúncio desligado entra só como **referência** (o que funcionou ou não), marcado assim na ficha, e nunca recebe sugestão de "reescrever": a sugestão vai para a versão nova (.2) ou para os ativos. (11/11: 491.1, 463.1 e 186.1 foram analisados sem ver que estavam desligados desde 05/11.)
-- **Número junto da qualidade.** Ao lado de cada peça, o número dela: hook, hold, CTR e %LP do Meta (`meta_criativo.py metricas`) e leads, MQL, CPL e CPMQL do HubSpot (tabela de criativos do `diagnostico-funil`). Qualidade sem número é opinião; número sem qualidade não explica.
+- **Número junto da qualidade.** Ao lado de cada peça, o número dela: hook, hold, CTR e %LP do Meta (`meta_criativo.py metricas`) e leads, MQL, CPL e CPMQL cruzados com os resultados do Twenty (tabela de criativos do `diagnostico-funil`). Qualidade sem número é opinião; número sem qualidade não explica.
 - **Comparar, não julgar no vácuo.** Analisar o criativo que converte **junto** com os que não convertem no mesmo funil: a diferença entre eles é a pista. Peça "boa" que não converte e "ruim" que converte são achado, não erro.
 - **Legenda costuma ser a mesma em todos os anúncios do funil** (11/11: Comunidade e Plano26 com texto e título idênticos em todos). O `copia.py` avisa. Aí a legenda vira **ficha do funil** (`tipo: copy`, `id: <FUNIL>`, em quantos ativos ela roda) e a diferença entre quem converte e quem não converte é buscada **na peça** (vídeo/arte).
 - **Checklist fixo.** Avaliar pelos itens do `checklist.json`, na ordem, com ✅ ⚠️ ❌ ou —, e **um porquê curto citando a peça** (o trecho do texto, o segundo do vídeo, o elemento da arte). Nada de nota sem citação.
 - **Ligar à ponta.** Cada item tem a ponta que costuma mexer. Dar mais peso aos itens da ponta que o diagnóstico apontou como quebrada.
 - **O checklist é provisório.** O usuário corrige depois de cada uso; a correção vai para o `checklist.json` com o OK dele.
-- **Só lê.** Não edita anúncio nem página. Sugestão de texto, roteiro ou arte é para o usuário avaliar, não para subir. Nunca enviar formulário de LP (cria lead falso no HubSpot).
+- **Só lê.** Não edita anúncio nem página. Sugestão de texto, roteiro ou arte é para o usuário avaliar, não para subir. Nunca enviar formulário de LP (cria um lead de teste no CRM de produção).
 - **Funis fora da conta:** `funis_ignorados` no `config.json` (hoje: ChatAI). Não analisar nem cobrar acesso deles.
-- **Não abrir a chave da conta de serviço nem mostrar o token do Meta.** Os scripts leem `config.json` e `config.local.json`. Configure a chave Google em `GOOGLE_SA_JSON` ou `conta_servico`. Configure a variável do token (`META_ACCESS_TOKEN` ou `META_ADS_ACCESS`).
+- **Não abrir a chave da conta de serviço nem mostrar o token do Meta.** Os scripts leem do `config.json` e da variável do token (`META_ACCESS_TOKEN` ou `META_ADS_ACCESS`).
 
 ---
 
@@ -39,7 +39,7 @@ SKILL: `analise-criativa` · PROJETO: Mentalista. É a parte **qualitativa** do 
 | **Vídeo** (arquivo final: imagem, edição, texto na tela) | Drive (pastas de vídeo compartilhadas com a conta de serviço); o arquivo tem o nome do anúncio | `scripts/video.py prepara --nomes ... --pasta <trabalho>`. Plano B: `meta_criativo.py video --ad <id> --saida <arq>` e depois os quadros |
 | **Atributos** (formato, ângulo, mensagem, persona, quem escreveu, quem editou) | Planilha de anúncios (PAINEL ANÚNCIOS) | `scripts/painel.py busca --nomes "<nome1>;;<nome2>"` |
 | **LP** | `lp_por_funil` no `config.json` (ou o link do anúncio no `textos`) | `scripts/lp.py extrai --url <LP>` (texto) + navegador do painel (visual) |
-| **Leads, MQL, RA por criativo** | HubSpot | tabela de criativos do `diagnostico-funil` (mesma pasta de dados) |
+| **Leads, MQL, RA por criativo** | Twenty | tabela de criativos do `diagnostico-funil` (mesma pasta de dados) |
 
 - **Qual LP:** o link que o anúncio usa (`links` no `textos`) manda. Sem link, `lp_por_funil`; os "a confirmar" → perguntar ao usuário e gravar no config.
 - **Mesmo código em dois lugares** (175.1 vídeo antigo de Consultoria × 175.1 carrossel do Shopify; 603.1 Comunidade × YoutubeAds): usar sempre `--nomes` com a nomenclatura completa; os scripts conferem funil e tipo.
@@ -98,7 +98,7 @@ E no navegador do painel (o que o script não vê):
 
     python -X utf8 "<PASTA DESTA SKILL>/scripts/ficha.py" salvar --json <pasta>/ficha-<id>.json
 
-Formato no topo do `ficha.py` (`tipo`: `criativo` | `copy` | `lp`; `status`: ativo ou "desligado em DD/MM — referência"). Vai para `biblioteca/{criativos|copys|lps}/<id>.md`. As notas vão para `biblioteca/etiquetas.csv`. Use `MENTALISTA_BIBLIOTECA` ou `biblioteca_dir` para mudar a pasta.
+Formato no topo do `ficha.py` (`tipo`: `criativo` | `copy` | `lp`; `status`: ativo ou "desligado em DD/MM — referência"). Vai para `Projeto Mentalista/biblioteca/{criativos|copys|lps}/<id>.md`; as notas vão para `biblioteca/etiquetas.csv`.
 
 **8. Entregar** no formato da seção 03.
 
@@ -152,7 +152,7 @@ O `plano-de-acao` usa as sugestões desta skill como ações de Impacto (ex.: "7
 
 ## 05 — Etiquetas: qualidade × resultado
 
-Cada nota vira uma linha em `biblioteca/etiquetas.csv` (data, tipo, id, funil, lente, item, nota). Com o tempo, cruzar com o HubSpot e com o hook/hold por código: "vídeos com V1 ✅ têm hook X pontos maior", "legendas com C2 ✅ têm MQL/Lead Y% maior". **Só tirar conclusão com 10+ peças em cada lado**; antes disso, é pista.
+Cada nota vira uma linha em `biblioteca/etiquetas.csv` (data, tipo, id, funil, lente, item, nota). Com o tempo, cruzar com os registros atribuídos do Twenty e com o hook/hold por código: "vídeos com V1 ✅ têm hook X pontos maior", "legendas com C2 ✅ têm MQL/Lead Y% maior". **Só tirar conclusão com 10+ peças em cada lado**; antes disso, é pista.
 
 ---
 
@@ -160,7 +160,7 @@ Cada nota vira uma linha em `biblioteca/etiquetas.csv` (data, tipo, id, funil, l
 
 | Problema | O que fazer |
 |---|---|
-| `meta_criativo.py` diz "Token do Meta não encontrado" | Pedir ao usuário para criar a variável `META_ACCESS_TOKEN` ou `META_ADS_ACCESS` (veja o [guia de instalação](../gestor-trafego/references/instalar-skills-trafego.md)) |
+| `meta_criativo.py` diz "Token do Meta não encontrado" | Pedir ao usuário para criar a variável `META_ACCESS_TOKEN` ou `META_ADS_ACCESS` (passo da página de instalação do gestor-trafego) |
 | `python` não abre (atalho da Microsoft Store, comum no Codex) | Rodar pelo lançador do gestor-trafego: `powershell -NoProfile -ExecutionPolicy Bypass -File "<skills>/gestor-trafego/scripts/meta.ps1" -Script "<PASTA DESTA SKILL>/scripts/<script>.py" <args>` |
 | Erro da API do Meta (token vencido, permissão) | Mostrar a mensagem de erro (sem o token) e pedir um token novo |
 | Vídeo não encontrado | `video.py cobertura`; se o vídeo está numa pasta não compartilhada, pedir para compartilhar com a conta de serviço (Leitor); plano B `meta_criativo.py video` |

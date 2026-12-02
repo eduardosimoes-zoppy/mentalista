@@ -23,8 +23,8 @@ Só leitura. Nada aqui cria, edita ou pausa campanha. **Todas as contas são do 
 
 ## 00 — Regras de ouro
 
-- **O que vale é o HubSpot** (lead, MQL, RA, venda). O Meta dá a entrega.
-- **Criativo = código** (`197.1`), somando todos os IDs de anúncio do mesmo criativo. O HubSpot guarda o nome do anúncio no `utm_target`.
+- O [Twenty](../twenty-deals/SKILL.md) dá o resultado comercial atual. O Meta dá a entrega. Preserve a distinção entre leads registrados e envios.
+- **Criativo = código** (`197.1`), somando todos os IDs de anúncio do mesmo criativo. O Twenty pode trazer o nome do anúncio em `utmTarget`. Verifique os identificadores de anúncio disponíveis e separe criativos sem atribuição.
 - **Os atributos do criativo vêm da nomenclatura** `[CÓDIGO.VERSÃO][LEVA][FUNIL][FORMATO][ÂNGULO][MENSAGEM][TIPO]`. O formato é reconhecido quando o 4º campo vem em MAIÚSCULAS (ex.: `TALKING HEAD`, `LO-FI`); o ângulo, quando o nome tem os 7 campos. Anúncio na nomenclatura antiga não tem formato/ângulo: aparece "—".
 - **RA atrasa**: a decomposição usa CPMQL; o RA dos últimos dias ainda não amadureceu.
 - **Amostra pequena**: 1 MQL não é vencedor, é **promissor** (vale testar com mais verba). Vencedor = 2+ MQL abaixo do CPMQL-alvo do funil.
@@ -38,7 +38,7 @@ Só leitura. Nada aqui cria, edita ou pausa campanha. **Todas as contas são do 
 
 **2. Gerar as consultas:**
 
-    python -X utf8 "<PASTA DESTA SKILL>/scripts/diagnostico.py" consultas --ate <ontem> --ids <ID1>[,<ID2>]
+    python -X utf8 "<PASTA DESTA SKILL>/scripts/diagnostico.py" consultas --ate <ontem> --ids <ID1>[,<ID2>] --crm twenty
 
 **3. Rodar e salvar** numa pasta de dados nova (scratchpad, ex.: `diag-<funil>-AAAA-MM-DD/`):
 
@@ -46,7 +46,7 @@ Só leitura. Nada aqui cria, edita ou pausa campanha. **Todas as contas são do 
 |---|---|---|
 | DIA | `zoppy_postgres` | `dia.json` — o resultado exatamente como voltou (uma linha compactada) |
 | ADS | `zoppy_postgres` | `ads.json` — idem (só anúncios com R$ 1 ou mais de gasto na janela) |
-| leads, mql, sql, ra, rr, venda, receita | HubSpot `query_crm_data` (`verbosityLevel: LOW`) | `<nome>.tsv` (o "Dataset TSV" com cabeçalho; com 2+ campanhas, um bloco embaixo do outro) |
+| Leads, MQL, SQL, RA, RR, vendas e receita | Comando Twenty impresso em `consultas` | TSV por etapa e `crm-fonte.json` |
 
 Linhas com valor 0 podem ficar de fora; nada mais muda. "Showing X of Y" com X < Y = refazer com `LIMIT` maior.
 
@@ -94,7 +94,7 @@ Problema: <indicador fora> (<real> vs <plano>)
 - A causa precisa estar **nos dados** do relatório. Se for hipótese, dizer "hipótese" e o que confirmaria.
 - Se houver dias seguidos sem lead, a primeira checagem é rastreio/formulário/página, mesmo que o criativo pareça a causa.
 - **Ponta quebrada em CTR, Lead/clique ou MQL/Lead → chamar a `analise-criativa`** (copy, arte, LP e casamento anúncio × LP) para o porquê qualitativo. Passar a ela os criativos que convertem e os 🕳️ do mesmo funil, com os números da tabela de criativos.
-- **Se a pista "criativo que trazia os leads parou" aparecer, olhar o histórico de atividades da conta antes de fechar.** Usar `ads_account_get_activity_logs` (MCP do Meta, só leitura), conta indicada em `META_AD_ACCOUNT_ID`, do dia anterior ao último gasto até o dia seguinte, com `limit` alto. Filtrar pelo nome do anúncio, que costuma vir num arquivo grande: ler com python. Dizer o que foi: **pausa manual** (status Active → Inactive feito por usuário), **reprovação** (Ad Review) ou **a CBO tirou a verba** (nenhuma mudança de status). Se foi pausa, usar a comparação que o script já traz (ele × resto do funil) para dizer se ele ainda era o melhor do funil. Era o melhor → a ação é reativar ou subir a .2. Ruim também contra o resto → não reativar; o problema é o que herdou a verba.
+- **Se a pista "criativo que trazia os leads parou" aparecer, olhar o histórico de atividades da conta antes de fechar.** Usar `ads_account_get_activity_logs` (MCP do Meta, só leitura), conta configurada em `META_AD_ACCOUNT_ID`, do dia anterior ao último gasto até o dia seguinte, com `limit` alto. Filtrar pelo nome do anúncio, que costuma vir num arquivo grande: ler com python. Dizer o que foi: **pausa manual** (status Active → Inactive feito por usuário), **reprovação** (Ad Review) ou **a CBO tirou a verba** (nenhuma mudança de status). Se foi pausa, usar a comparação que o script já traz (ele × resto do funil) para dizer se ele ainda era o melhor do funil. Era o melhor → a ação é reativar ou subir a .2. Ruim também contra o resto → não reativar; o problema é o que herdou a verba.
 
 **Modo sucesso (e a parte "funcionando" do hold): o que replicar.**
 
@@ -123,7 +123,7 @@ Hipóteses de replicação (cada uma = um teste):
 
 | Problema | O que fazer |
 |---|---|
-| Funil com mais de uma campanha | `--ids` com todos os IDs; no HubSpot, uma consulta por campanha, coladas no mesmo arquivo |
+| Funil com mais de uma campanha | `--ids` com todos os IDs; na coleta Twenty, passe todos os IDs em `-Campanha` no mesmo comando |
 | Sem previsão do mês | O script compara só entre janelas e avisa |
 | Banco fora do ar | Avisar; sem `dia.json`/`ads.json` o diagnóstico não roda |
-| Consulta cortada | Refazer com `LIMIT` maior |
+| Janela sem cobertura comparável no CRM | Entregue as métricas do recorte coberto e qualifique o que ficou pendente. |

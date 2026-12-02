@@ -16,7 +16,7 @@ ficha.json:
 }
 
 Cada item avaliado vira uma linha em etiquetas.csv (data, tipo, id, funil, lente, item, nota):
-é essa tabela que, com o tempo, cruza qualidade × resultado do HubSpot.
+é essa tabela que, com o tempo, cruza qualidade × resultado do CRM.
 """
 import argparse, csv, json, os
 from comum import biblioteca, checklist
@@ -46,7 +46,7 @@ def salvar(f):
     if d.get("resumo"):
         L.append(f"**Resumo:** {d['resumo']}\n")
     if d.get("numeros"):
-        L.append(f"**Números (HubSpot):** {d['numeros']}\n")
+        L.append(f"**Números do CRM:** {d['numeros']}\n")
     for k, v in (d.get("fonte") or {}).items():
         L.append(f"- {k}: {json.dumps(v, ensure_ascii=False) if isinstance(v, (dict, list)) else v}")
     for k, v in (d.get("conteudo") or {}).items():
